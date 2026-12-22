@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulator Transformasi Geometri 2D</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>MatrixLab</h2>
+        <p>Simulator Aljabar Matriks</p>
+
+        <nav>
+            <a href="#" class="active">Dashboard</a>
+            <a href="#">Simulator 2D</a>
+            <a href="#">Operasi Matriks</a>
+            <a href="#">Determinan & OBE</a>
+            <a href="#">Sistem Persamaan Linier</a>
+            <a href="#">Ruang Vektor</a>
+            <a href="#">Nilai & Vektor Eigen</a>
+        </nav>
+    </aside>
+
+    <!-- Konten utama -->
+    <main class="main-content">
+
+        <header>
+            <h1>Simulator Transformasi Geometri 2D</h1>
+            <p>
+                Visualisasikan transformasi geometri menggunakan
+                konsep aljabar matriks.
+            </p>
+        </header>
+
+        <!-- Dashboard -->
+        <section class="dashboard">
+            <h2>Selamat Datang di MatrixLab</h2>
+            <p>
+                Aplikasi interaktif untuk mempelajari transformasi
+                geometri menggunakan matriks berukuran 2 × 2.
+            </p>
+        </section>
+
+        <!-- Area simulator -->
+        <section class="simulator">
+            <h2>Visualisasi Transformasi 2D</h2>
+
+
+            <!-- Kontrol Scaling -->
+            <div class="scaling-controls">
+
+                <h3>Transformasi Scaling</h3>
+
+                <div class="scaling-inputs">
+
+                    <label>
+                        Faktor X (Sx)
+                        <input type="number" id="scaleX"
+                            value="1" step="0.1">
+                    </label>
+
+                    <label>
+                        Faktor Y (Sy)
+                        <input type="number" id="scaleY"
+                            value="1" step="0.1">
+                    </label>
+
+                    <button id="applyScaling">
+                        Terapkan Scaling
+                    </button>
+
+                    <button id="resetScaling">
+                        Reset Scaling
+                    </button>
+
+                </div>
+
+                <div id="matrixInfo">
+                    Matriks Transformasi: Identitas
+                </div>
+
+            </div>
+
+
+            <!-- Kontrol Rotasi -->
+            <div class="rotation-controls">
+
+                <h3>Transformasi Rotasi</h3>
+
+                <div class="rotation-inputs">
+
+                    <label>
+                        Sudut Rotasi (Derajat)
+                        <input
+                            type="number"
+                            id="rotationAngle"
+                            value="0"
+                            step="15"
+                        >
+                    </label>
+
+                    <button id="applyRotation">
+                        Terapkan Rotasi
+                    </button>
+
+                    <button id="resetRotation">
+                        Reset Rotasi
+                    </button>
+
+                </div>
+
+                <div id="rotationInfo">
+                    Matriks Rotasi: Identitas
+                </div>
+
+            </div>
+
+
+
+            <div class="zoom-controls">
+                <span>Pengaturan Tampilan</span>
+
+                <div class="zoom-buttons">
+                    <button id="zoomOut">−</button>
+                    <span id="zoomLevel">100%</span>
+                    <button id="zoomIn">+</button>
+                    <button id="resetZoom">Reset</button>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="canvasTransformasi"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>
