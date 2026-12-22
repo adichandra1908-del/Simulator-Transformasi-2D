@@ -18,7 +18,10 @@ const matriksF = [
     [0, 0, 2, 2, 3, 3, 4, 4, 5, 5]
 ];
 
-// Matriks transformasi awal (identitas)
+// Menyimpan semua transformasi yang diterapkan
+let daftarTransformasi = [];
+
+// Matriks hasil gabungan
 let matriksTransformasi = [
     [1, 0],
     [0, 1]
@@ -304,9 +307,57 @@ function perbaruiZoom() {
     gambarKoordinat();
 }
 
+// ====================================
+// PERKALIAN MATRIKS 2 x 2
+// ====================================
+
+function kaliMatriks(A, B) {
+    return [
+        [
+            A[0][0] * B[0][0] + A[0][1] * B[1][0],
+            A[0][0] * B[0][1] + A[0][1] * B[1][1]
+        ],
+        [
+            A[1][0] * B[0][0] + A[1][1] * B[1][0],
+            A[1][0] * B[0][1] + A[1][1] * B[1][1]
+        ]
+    ];
+}
+
+// ====================================
+// MENGHITUNG MATRIKS GABUNGAN
+// ====================================
+
+function perbaruiMatriksGabungan() {
+
+    // Mulai dari matriks identitas
+    matriksTransformasi = [
+        [1, 0],
+        [0, 1]
+    ];
+
+    // Kalikan transformasi sesuai urutan penerapan
+    for (const transformasi of daftarTransformasi) {
+
+        matriksTransformasi = kaliMatriks(
+            transformasi.matriks,
+            matriksTransformasi
+        );
+    }
+
+    // Perbarui tampilan informasi
+    tampilkanMatriksGabungan();
+
+    // Gambar ulang bangun
+    gambarKoordinat();
+}
 
 // ====================================
 // 10. KONTROL TRANSFORMASI SCALING
+// ====================================
+
+// ====================================
+// KONTROL SCALING
 // ====================================
 
 document.getElementById("applyScaling")
@@ -320,7 +371,6 @@ document.getElementById("applyScaling")
             document.getElementById("scaleY").value
         );
 
-        // Memastikan input berupa angka
         if (
             !Number.isFinite(sx) ||
             !Number.isFinite(sy) ||
@@ -333,39 +383,32 @@ document.getElementById("applyScaling")
             return;
         }
 
-        // Membentuk matriks scaling
-        matriksTransformasi = [
-            [sx, 0],
-            [0, sy]
-        ];
+        // Simpan matriks scaling
+        daftarTransformasi.push({
+            jenis: "scaling",
+            matriks: [
+                [sx, 0],
+                [0, sy]
+            ]
+        });
 
-        // Menampilkan matriks
-        document.getElementById("matrixInfo").textContent =
-            `Matriks Transformasi: [ ${sx}, 0 ; 0, ${sy} ]`;
-
-        // Menggambar ulang
-        gambarKoordinat();
+        perbaruiMatriksGabungan();
     });
 
 
-// Reset transformasi
+// Menghapus seluruh transformasi scaling
 document.getElementById("resetScaling")
     .addEventListener("click", function () {
 
-        matriksTransformasi = [
-            [1, 0],
-            [0, 1]
-        ];
+        daftarTransformasi = daftarTransformasi.filter(
+            item => item.jenis !== "scaling"
+        );
 
         document.getElementById("scaleX").value = 1;
         document.getElementById("scaleY").value = 1;
 
-        document.getElementById("matrixInfo").textContent =
-            "Matriks Transformasi: Identitas";
-
-        gambarKoordinat();
+        perbaruiMatriksGabungan();
     });
-
 /* =================================
    11. KONTROL TRANSFORMASI ROTASI
 ================================= */
@@ -373,12 +416,10 @@ document.getElementById("resetScaling")
 document.getElementById("applyRotation")
     .addEventListener("click", function () {
 
-        // Mengambil sudut dari input
         const derajat = Number(
             document.getElementById("rotationAngle").value
         );
 
-        // Validasi input
         if (
             !Number.isFinite(derajat) ||
             Math.abs(derajat) > 3600
@@ -387,46 +428,53 @@ document.getElementById("applyRotation")
             return;
         }
 
-        // Mengubah derajat menjadi radian
         const radian = derajat * Math.PI / 180;
 
-        // Menghitung cos dan sin
         const cos = Math.cos(radian);
         const sin = Math.sin(radian);
 
-        // Membentuk matriks rotasi
-        matriksTransformasi = [
-            [cos, -sin],
-            [sin, cos]
-        ];
+        // Simpan matriks rotasi
+        daftarTransformasi.push({
+            jenis: "rotasi",
+            matriks: [
+                [cos, -sin],
+                [sin, cos]
+            ]
+        });
 
-        // Menampilkan matriks dengan 3 angka desimal
-        const a = matriksTransformasi[0][0].toFixed(3);
-        const b = matriksTransformasi[0][1].toFixed(3);
-        const c = matriksTransformasi[1][0].toFixed(3);
-        const d = matriksTransformasi[1][1].toFixed(3);
-
-        document.getElementById("rotationInfo").textContent =
-            `Matriks Rotasi: [ ${a}, ${b} ; ${c}, ${d} ]`;
-
-        // Menggambar ulang huruf F
-        gambarKoordinat();
+        perbaruiMatriksGabungan();
     });
 
 
-// Reset rotasi
+// Menghapus seluruh transformasi rotasi
 document.getElementById("resetRotation")
     .addEventListener("click", function () {
 
-        matriksTransformasi = [
-            [1, 0],
-            [0, 1]
-        ];
+        daftarTransformasi = daftarTransformasi.filter(
+            item => item.jenis !== "rotasi"
+        );
 
         document.getElementById("rotationAngle").value = 0;
 
-        document.getElementById("rotationInfo").textContent =
-            "Matriks Rotasi: Identitas";
-
-        gambarKoordinat();
+        perbaruiMatriksGabungan();
     });
+
+// ====================================
+// MENAMPILKAN MATRIKS GABUNGAN
+// ====================================
+
+function tampilkanMatriksGabungan() {
+
+    const A = matriksTransformasi;
+
+    const a = A[0][0].toFixed(3);
+    const b = A[0][1].toFixed(3);
+    const c = A[1][0].toFixed(3);
+    const d = A[1][1].toFixed(3);
+
+    document.getElementById("matrixInfo").textContent =
+        `Matriks Gabungan: [ ${a}, ${b} ; ${c}, ${d} ]`;
+
+    document.getElementById("rotationInfo").textContent =
+        `Jumlah transformasi aktif: ${daftarTransformasi.length}`;
+}
