@@ -16,14 +16,14 @@
         <h2>MatrixLab</h2>
         <p>Simulator Aljabar Matriks</p>
 
-        <nav>
-            <a href="#" class="active">Dashboard</a>
-            <a href="#">Simulator 2D</a>
-            <a href="#">Operasi Matriks</a>
-            <a href="#">Determinan & OBE</a>
-            <a href="#">Sistem Persamaan Linier</a>
-            <a href="#">Ruang Vektor</a>
-            <a href="#">Nilai & Vektor Eigen</a>
+        <nav id="mainNavigation">
+            <a href="#dashboard" class="active">Dashboard</a>
+            <a href="#simulator-2d">Simulator 2D</a>
+            <a href="#operasi-matriks">Operasi Matriks</a>
+            <a href="#determinan-obe">Determinan & OBE</a>
+            <a href="#spl">Sistem Persamaan Linier</a>
+            <a href="#ruang-vektor">Ruang Vektor</a>
+            <a href="#nilai-vektor-eigen">Nilai & Vektor Eigen</a>
         </nav>
     </aside>
 
@@ -39,7 +39,7 @@
         </header>
 
         <!-- Dashboard -->
-        <section class="dashboard">
+        <section class="dashboard" id="dashboard">
             <h2>Selamat Datang di MatrixLab</h2>
             <p>
                 Aplikasi interaktif untuk mempelajari transformasi
@@ -48,7 +48,7 @@
         </section>
 
         <!-- Area simulator -->
-        <section class="simulator">
+        <section class="simulator" id="simulator-2d">
             <h2>Visualisasi Transformasi 2D</h2>
 
 
@@ -136,6 +136,78 @@
                 </div>
             </div>
 
+
+            <!-- Transformasi Shearing -->
+            <div class="control-section shear-controls">
+
+                <h3>Transformasi Shearing</h3>
+
+                <div class="input-group">
+                    <label for="shearFactor">Faktor Shear (k)</label>
+                    <input
+                        type="number"
+                        id="shearFactor"
+                        value="1"
+                        step="0.1"
+                    >
+                </div>
+
+                <div class="shear-buttons">
+                    <button id="applyShearX">
+                        Horizontal Shear
+                    </button>
+
+                    <button id="applyShearY">
+                        Vertical Shear
+                    </button>
+
+                    <button id="resetShear">
+                        Reset Shearing
+                    </button>
+                </div>
+
+                <div id="shearInfo">
+                    Belum ada transformasi shearing.
+                </div>
+
+            </div>
+
+            <!-- Transformasi Matriks Custom -->
+            <div class="control-section custom-matrix-controls">
+
+                <h3>Input Matriks Transformasi Custom</h3>
+
+                <p>Masukkan elemen matriks transformasi 2 × 2.</p>
+
+                <div class="matrix-input-grid">
+
+                    <input type="number" id="customA11" value="1" step="any">
+                    <input type="number" id="customA12" value="0" step="any">
+
+                    <input type="number" id="customA21" value="0" step="any">
+                    <input type="number" id="customA22" value="1" step="any">
+
+                </div>
+
+                <div class="custom-matrix-buttons">
+
+                    <button id="applyCustomMatrix">
+                        Terapkan Matriks Custom
+                    </button>
+
+                    <button id="resetCustomMatrix">
+                        Reset Matriks Custom
+                    </button>
+
+                </div>
+
+                <div id="customMatrixInfo">
+                    Belum ada matriks custom diterapkan.
+                </div>
+
+            </div>
+
+
             <!-- pengaturan tampiilan -->
             <div class="zoom-controls">
                 <span>Pengaturan Tampilan</span>
@@ -148,8 +220,97 @@
                 </div>
             </div>
 
-            <div class="canvas-container">
-                <canvas id="canvasTransformasi"></canvas>
+            
+            <!-- Visualisasi Sebelum dan Sesudah Transformasi -->
+            <div class="comparison-container">
+
+                <!-- Canvas Sebelum Transformasi -->
+                <div class="canvas-panel">
+                    <h3>Sebelum Transformasi</h3>
+
+                    <div class="canvas-container">
+                        <canvas id="canvasTransformasi"></canvas>
+                    </div>
+
+                    <p class="canvas-description">
+                        Bentuk huruf F asli sebelum transformasi.
+                    </p>
+                </div>
+
+            <!-- Canvas Sesudah Transformasi -->
+            <div class="canvas-panel">
+                <h3>Sesudah Transformasi</h3>
+
+                <div class="canvas-container">
+                    <canvas id="canvasHasilTransformasi"></canvas>
+                </div>
+
+                <p class="canvas-description">
+                    Bentuk huruf F setelah transformasi matriks.
+                </p>
+            </div>
+
+        </div>
+
+        </section>
+        
+        <!-- Modul Operasi Matriks -->
+        <section class="module-section" id="operasi-matriks">
+            <h2>Operasi Matriks</h2>
+            <p>
+                Pelajari dan lakukan perhitungan operasi dasar matriks
+                secara interaktif.
+            </p>
+            <div class="module-placeholder">
+                Modul Operasi Matriks akan dikembangkan di sini.
+            </div>
+        </section>
+
+
+        <!-- Modul Determinan dan OBE -->
+        <section class="module-section" id="determinan-obe">
+            <h2>Determinan & OBE</h2>
+            <p>
+                Pelajari determinan matriks dan operasi baris elementer.
+            </p>
+            <div class="module-placeholder">
+                Modul Determinan & OBE akan dikembangkan di sini.
+            </div>
+        </section>
+
+
+        <!-- Modul SPL -->
+        <section class="module-section" id="spl">
+            <h2>Sistem Persamaan Linier</h2>
+            <p>
+                Selesaikan sistem persamaan linier menggunakan matriks.
+            </p>
+            <div class="module-placeholder">
+                Modul SPL akan dikembangkan di sini.
+            </div>
+        </section>
+
+
+        <!-- Modul Ruang Vektor -->
+        <section class="module-section" id="ruang-vektor">
+            <h2>Ruang Vektor</h2>
+            <p>
+                Pelajari basis, kombinasi linier, span, dan kebebasan linier.
+            </p>
+            <div class="module-placeholder">
+                Modul Ruang Vektor akan dikembangkan di sini.
+            </div>
+        </section>
+
+
+        <!-- Modul Nilai dan Vektor Eigen -->
+        <section class="module-section" id="nilai-vektor-eigen">
+            <h2>Nilai & Vektor Eigen</h2>
+            <p>
+                Pelajari nilai eigen dan vektor eigen suatu matriks.
+            </p>
+            <div class="module-placeholder">
+                Modul Nilai & Vektor Eigen akan dikembangkan di sini.
             </div>
         </section>
 

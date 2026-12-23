@@ -1,10 +1,16 @@
 
 // ====================================
-// 1. MENGAMBIL ELEMEN CANVAS
+// 1. MENGAMBIL DUA ELEMEN CANVAS
 // ====================================
 
-const canvas = document.getElementById("canvasTransformasi");
-const ctx = canvas.getContext("2d");
+// Canvas sebelah kiri: bentuk asli
+const canvasAsli = document.getElementById("canvasTransformasi");
+const ctxAsli = canvasAsli.getContext("2d");
+
+// Canvas sebelah kanan: hasil transformasi
+const canvasHasil = document.getElementById("canvasHasilTransformasi");
+const ctxHasil = canvasHasil.getContext("2d");
+
 
 // ====================================
 // 2. MATRIKS KOORDINAT HURUF F
@@ -26,6 +32,8 @@ let matriksTransformasi = [
     [1, 0],
     [0, 1]
 ];
+
+
 // ====================================
 // 3. PENGATURAN BIDANG KOORDINAT
 // ====================================
@@ -33,20 +41,33 @@ let matriksTransformasi = [
 let skala = 55;
 const skalaAwal = 55;
 
-function aturUkuranCanvas() {
-    const ukuran = canvas.getBoundingClientRect();
+
+// Mengatur ukuran satu canvas
+function aturUkuranSatuCanvas(canvasTarget, context) {
+
+    const ukuran = canvasTarget.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
 
-    canvas.width = ukuran.width * dpr;
-    canvas.height = ukuran.height * dpr;
+    canvasTarget.width = Math.round(ukuran.width * dpr);
+    canvasTarget.height = Math.round(ukuran.height * dpr);
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+
+// Mengatur kedua canvas sekaligus
+function aturUkuranCanvas() {
+
+    aturUkuranSatuCanvas(canvasAsli, ctxAsli);
+    aturUkuranSatuCanvas(canvasHasil, ctxHasil);
 
     gambarKoordinat();
 }
 
+
 // Mengubah koordinat matematika ke posisi Canvas
 function keCanvas(x, y) {
+
     const pusatX = 300;
     const pusatY = 450;
 
@@ -56,45 +77,48 @@ function keCanvas(x, y) {
     };
 }
 
+
 // ====================================
 // 4. MENGGAMBAR GRID
 // ====================================
 
+function gambarGrid(context, canvasTarget) {
 
-function gambarGrid() {
-    const lebar = canvas.clientWidth;
-    const tinggi = canvas.clientHeight;
+    const lebar = canvasTarget.clientWidth;
+    const tinggi = canvasTarget.clientHeight;
 
     const pusatX = 300;
     const pusatY = 450;
 
-    ctx.strokeStyle = "#E5EAF1";
-    ctx.lineWidth = 1;
+    context.strokeStyle = "#E5EAF1";
+    context.lineWidth = 1;
 
-    // Garis vertikal mengikuti titik pusat
+    // Garis vertikal
     const minX = Math.ceil(-pusatX / skala);
     const maxX = Math.floor((lebar - pusatX) / skala);
 
     for (let i = minX; i <= maxX; i++) {
+
         const x = pusatX + i * skala;
 
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, tinggi);
-        ctx.stroke();
+        context.beginPath();
+        context.moveTo(x, 0);
+        context.lineTo(x, tinggi);
+        context.stroke();
     }
 
-    // Garis horizontal mengikuti titik pusat
+    // Garis horizontal
     const minY = Math.ceil((pusatY - tinggi) / skala);
     const maxY = Math.floor(pusatY / skala);
 
     for (let i = minY; i <= maxY; i++) {
+
         const y = pusatY - i * skala;
 
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(lebar, y);
-        ctx.stroke();
+        context.beginPath();
+        context.moveTo(0, y);
+        context.lineTo(lebar, y);
+        context.stroke();
     }
 }
 
@@ -103,64 +127,62 @@ function gambarGrid() {
 // 5. MENGGAMBAR SUMBU X DAN Y
 // ====================================
 
-function gambarSumbu() {
-    const lebar = canvas.clientWidth;
-    const tinggi = canvas.clientHeight;
+function gambarSumbu(context, canvasTarget) {
+
+    const lebar = canvasTarget.clientWidth;
+    const tinggi = canvasTarget.clientHeight;
 
     const pusatX = 300;
     const pusatY = 450;
 
-    ctx.strokeStyle = "#526174";
-    ctx.lineWidth = 2;
+    context.strokeStyle = "#526174";
+    context.lineWidth = 2;
 
     // Sumbu X
-    ctx.beginPath();
-    ctx.moveTo(0, pusatY);
-    ctx.lineTo(lebar, pusatY);
-    ctx.stroke();
+    context.beginPath();
+    context.moveTo(0, pusatY);
+    context.lineTo(lebar, pusatY);
+    context.stroke();
 
     // Sumbu Y
-    ctx.beginPath();
-    ctx.moveTo(pusatX, 0);
-    ctx.lineTo(pusatX, tinggi);
-    ctx.stroke();
+    context.beginPath();
+    context.moveTo(pusatX, 0);
+    context.lineTo(pusatX, tinggi);
+    context.stroke();
 
     // Angka koordinat
-    ctx.fillStyle = "#68778A";
-    ctx.font = "12px Arial";
+    context.fillStyle = "#68778A";
+    context.font = "12px Arial";
 
     for (let i = -5; i <= 10; i++) {
-        if (i !== 0) {
-            ctx.textAlign = "center";
-            ctx.fillText(i, pusatX + i * skala, pusatY + 18);
 
-            ctx.textAlign = "right";
-            ctx.fillText(i, pusatX - 12, pusatY - i * skala + 4);
+        if (i !== 0) {
+
+            context.textAlign = "center";
+            context.fillText(i, pusatX + i * skala, pusatY + 18);
+
+            context.textAlign = "right";
+            context.fillText(i, pusatX - 12, pusatY - i * skala + 4);
         }
     }
 
     // Label sumbu
-    ctx.fillStyle = "#263449";
-    ctx.font = "bold 14px Arial";
+    context.fillStyle = "#263449";
+    context.font = "bold 14px Arial";
 
-    ctx.textAlign = "center";
-    ctx.fillText("X", lebar - 15, pusatY - 12);
-    ctx.fillText("Y", pusatX + 15, 15);
-    ctx.fillText("0", pusatX - 12, pusatY + 18);
+    context.textAlign = "center";
+    context.fillText("X", lebar - 15, pusatY - 12);
+    context.fillText("Y", pusatX + 15, 15);
+    context.fillText("0", pusatX - 12, pusatY + 18);
 }
 
+
 // ====================================
-// 6. MENGGAMBAR HURUF F
+// 6. MENGHITUNG HASIL TRANSFORMASI
 // ====================================
 
+function hitungHasilTransformasi() {
 
-
-function gambarHurufF() {
-
-    // Menggambar huruf F asli
-    gambarBangun(matriksF, "#94A3B8", true);
-
-    // Menyiapkan matriks hasil transformasi
     const hasilTransformasi = [[], []];
 
     for (let i = 0; i < matriksF[0].length; i++) {
@@ -168,7 +190,6 @@ function gambarHurufF() {
         const x = matriksF[0][i];
         const y = matriksF[1][i];
 
-        // Perkalian matriks secara manual
         const xBaru =
             matriksTransformasi[0][0] * x +
             matriksTransformasi[0][1] * y;
@@ -177,89 +198,110 @@ function gambarHurufF() {
             matriksTransformasi[1][0] * x +
             matriksTransformasi[1][1] * y;
 
-        // Simpan koordinat X dan Y secara terpisah
         hasilTransformasi[0].push(xBaru);
         hasilTransformasi[1].push(yBaru);
     }
 
-    // Menggambar huruf F hasil transformasi
-    gambarBangun(hasilTransformasi, "#3979D6", false);
+    return hasilTransformasi;
 }
 
 
-// Fungsi untuk menggambar poligon
-function gambarBangun(data, warna, garisPutus) {
+// ====================================
+// 7. MENGGAMBAR BANGUN
+// ====================================
 
-    ctx.beginPath();
+function gambarBangun(context, data, warna, warnaIsi) {
+
+    context.beginPath();
 
     for (let i = 0; i < data[0].length; i++) {
 
         const titik = keCanvas(data[0][i], data[1][i]);
 
         if (i === 0) {
-            ctx.moveTo(titik.x, titik.y);
+            context.moveTo(titik.x, titik.y);
         } else {
-            ctx.lineTo(titik.x, titik.y);
+            context.lineTo(titik.x, titik.y);
         }
     }
 
-    ctx.closePath();
+    context.closePath();
 
-    ctx.fillStyle = garisPutus
-        ? "rgba(148, 163, 184, 0.05)"
-        : "rgba(57, 121, 214, 0.25)";
+    context.fillStyle = warnaIsi;
+    context.fill();
 
-    ctx.fill();
+    context.strokeStyle = warna;
+    context.lineWidth = 3;
+    context.setLineDash([]);
 
-    ctx.strokeStyle = warna;
-    ctx.lineWidth = 3;
+    context.stroke();
 
-    if (garisPutus) {
-        ctx.setLineDash([7, 5]);
-    } else {
-        ctx.setLineDash([]);
-    }
-
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Titik sudut
+    // Menggambar titik sudut
     for (let i = 0; i < data[0].length; i++) {
 
         const titik = keCanvas(data[0][i], data[1][i]);
 
-        ctx.beginPath();
-        ctx.arc(titik.x, titik.y, 4, 0, Math.PI * 2);
+        context.beginPath();
+        context.arc(titik.x, titik.y, 4, 0, Math.PI * 2);
 
-        ctx.fillStyle = warna;
-        ctx.fill();
+        context.fillStyle = warna;
+        context.fill();
     }
 }
 
 
 // ====================================
-// 7. MENJALANKAN SEMUA GAMBAR
+// 8. MENJALANKAN SEMUA GAMBAR
 // ====================================
 
 function gambarKoordinat() {
 
-    const lebar = canvas.clientWidth;
-    const tinggi = canvas.clientHeight;
+    const lebarAsli = canvasAsli.clientWidth;
+    const tinggiAsli = canvasAsli.clientHeight;
 
-    ctx.clearRect(0, 0, lebar, tinggi);
+    const lebarHasil = canvasHasil.clientWidth;
+    const tinggiHasil = canvasHasil.clientHeight;
 
-    gambarGrid();
-    gambarSumbu();
-    gambarHurufF();
+    // Bersihkan kedua canvas
+    ctxAsli.clearRect(0, 0, lebarAsli, tinggiAsli);
+    ctxHasil.clearRect(0, 0, lebarHasil, tinggiHasil);
+
+    // Gambar grid dan sumbu di kedua canvas
+    gambarGrid(ctxAsli, canvasAsli);
+    gambarSumbu(ctxAsli, canvasAsli);
+
+    gambarGrid(ctxHasil, canvasHasil);
+    gambarSumbu(ctxHasil, canvasHasil);
+
+    // Canvas kiri: hanya huruf F asli
+    gambarBangun(
+        ctxAsli,
+        matriksF,
+        "#64748B",
+        "rgba(100, 116, 139, 0.15)"
+    );
+
+    // Hitung hasil transformasi
+    const hasilTransformasi = hitungHasilTransformasi();
+
+    // Canvas kanan: hanya hasil transformasi
+    gambarBangun(
+        ctxHasil,
+        hasilTransformasi,
+        "#3979D6",
+        "rgba(57, 121, 214, 0.25)"
+    );
 }
 
+
 // ====================================
-// 8. RESPONSIVE CANVAS
+// 9. RESPONSIVE CANVAS
 // ====================================
 
 window.addEventListener("resize", aturUkuranCanvas);
 
 aturUkuranCanvas();
+
 
 // ====================================
 // 9. FITUR ZOOM
@@ -539,3 +581,146 @@ function tampilkanMatriksGabungan() {
     document.getElementById("rotationInfo").textContent =
         `Jumlah transformasi aktif: ${daftarTransformasi.length}`;
 }
+
+
+/* ============================= */
+/* TRANSFORMASI SHEARING */
+/* ============================= */
+
+// Horizontal Shear
+document.getElementById("applyShearX").addEventListener("click", function () {
+
+    const k = parseFloat(document.getElementById("shearFactor").value);
+
+    if (!Number.isFinite(k)) {
+        alert("Masukkan faktor shear yang valid!");
+        return;
+    }
+
+    const matriksShearX = [
+        [1, k],
+        [0, 1]
+    ];
+
+    daftarTransformasi.push({
+        jenis: "shear",
+        matriks: matriksShearX
+    });
+
+    perbaruiMatriksGabungan();
+
+    document.getElementById("shearInfo").innerText =
+        "Horizontal Shear berhasil diterapkan dengan k = " + k;
+});
+
+
+// Vertical Shear
+document.getElementById("applyShearY").addEventListener("click", function () {
+
+    const k = parseFloat(document.getElementById("shearFactor").value);
+
+    if (!Number.isFinite(k)) {
+        alert("Masukkan faktor shear yang valid!");
+        return;
+    }
+
+    const matriksShearY = [
+        [1, 0],
+        [k, 1]
+    ];
+
+    daftarTransformasi.push({
+        jenis: "shear",
+        matriks: matriksShearY
+    });
+
+    perbaruiMatriksGabungan();
+
+    document.getElementById("shearInfo").innerText =
+        "Vertical Shear berhasil diterapkan dengan k = " + k;
+});
+
+
+// Reset seluruh Shearing
+document.getElementById("resetShear").addEventListener("click", function () {
+
+    daftarTransformasi = daftarTransformasi.filter(function (transformasi) {
+        return transformasi.jenis !== "shear";
+    });
+
+    perbaruiMatriksGabungan();
+
+    document.getElementById("shearInfo").innerText =
+        "Seluruh transformasi Shearing telah di-reset.";
+});
+
+
+/* ============================= */
+/* MATRIKS TRANSFORMASI CUSTOM */
+/* ============================= */
+
+document.getElementById("applyCustomMatrix").addEventListener("click", function () {
+
+    const a11 = parseFloat(document.getElementById("customA11").value);
+    const a12 = parseFloat(document.getElementById("customA12").value);
+    const a21 = parseFloat(document.getElementById("customA21").value);
+    const a22 = parseFloat(document.getElementById("customA22").value);
+
+    if (![a11, a12, a21, a22].every(Number.isFinite)) {
+        alert("Semua elemen matriks harus diisi dengan angka yang valid!");
+        return;
+    }
+
+    const matriksCustom = [
+        [a11, a12],
+        [a21, a22]
+    ];
+
+    daftarTransformasi.push({
+        jenis: "custom",
+        matriks: matriksCustom
+    });
+
+    perbaruiMatriksGabungan();
+
+    document.getElementById("customMatrixInfo").innerText =
+        "Matriks custom berhasil diterapkan.";
+});
+
+
+// Reset matriks custom
+document.getElementById("resetCustomMatrix").addEventListener("click", function () {
+
+    daftarTransformasi = daftarTransformasi.filter(function (transformasi) {
+        return transformasi.jenis !== "custom";
+    });
+
+    perbaruiMatriksGabungan();
+
+    document.getElementById("customMatrixInfo").innerText =
+        "Seluruh transformasi custom telah di-reset.";
+});
+
+
+// ====================================
+// NAVIGASI SIDEBAR
+// ====================================
+
+const menuNavigasi = document.querySelectorAll(
+    "#mainNavigation a"
+);
+
+menuNavigasi.forEach(function (menu) {
+
+    menu.addEventListener("click", function () {
+
+        // Hapus status aktif dari semua menu
+        menuNavigasi.forEach(function (item) {
+            item.classList.remove("active");
+        });
+
+        // Aktifkan menu yang diklik
+        this.classList.add("active");
+    });
+
+});

@@ -133,24 +133,61 @@ header p {
 
 /* Area Canvas */
 
+
+/* ============================= */
+/* PERBANDINGAN SEBELUM DAN SESUDAH */
+/* ============================= */
+
+.comparison-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.canvas-panel {
+    min-width: 0;
+    padding: 15px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 10px;
+}
+
+.canvas-panel h3 {
+    margin-bottom: 15px;
+    font-size: 17px;
+    color: #263449;
+}
+
 .canvas-container {
     width: 100%;
     height: 550px;
     background-color: #FAFBFD;
     border: 1px solid #E1E6EF;
     border-radius: 10px;
-
-    /* Mengaktifkan scroll */
     overflow: auto;
 }
 
-#canvasTransformasi {
+.canvas-container canvas {
     display: block;
-
-    /* Ukuran bidang koordinat */
     width: 1400px;
     height: 900px;
 }
+
+.canvas-description {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #7B8798;
+    line-height: 1.5;
+}
+
+/* Tampilan layar kecil */
+@media (max-width: 1100px) {
+    .comparison-container {
+        grid-template-columns: 1fr;
+    }
+}
+
 
 /* =========================
    RESPONSIVE
@@ -419,4 +456,185 @@ header p {
     border: 1px solid #E1E6EF;
     border-radius: 6px;
     color: #344054;
+}
+
+
+/* ============================= */
+/* TRANSFORMASI SHEARING */
+/* ============================= */
+
+.shear-controls {
+    padding: 20px;
+    margin-top: 20px;
+    background-color: #F8FAFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 10px;
+}
+
+.shear-controls h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #263445;
+}
+
+.shear-controls .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+    max-width: 250px;
+}
+
+.shear-controls label {
+    color: #344054;
+}
+
+.shear-controls input {
+    padding: 10px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.shear-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.shear-controls button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: #3979D6;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.shear-controls button:hover {
+    background-color: #245DAF;
+}
+
+#resetShear {
+    background-color: #64748B;
+}
+
+#resetShear:hover {
+    background-color: #475569;
+}
+
+#shearInfo {
+    padding: 12px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 6px;
+    color: #344054;
+}
+
+
+/* ============================= */
+/* MATRIKS TRANSFORMASI CUSTOM */
+/* ============================= */
+
+.custom-matrix-controls {
+    padding: 20px;
+    margin-top: 20px;
+    background-color: #F8FAFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 10px;
+}
+
+.custom-matrix-controls h3 {
+    margin-top: 0;
+    color: #263445;
+}
+
+.custom-matrix-controls p {
+    color: #64748B;
+}
+
+.matrix-input-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 100px);
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.matrix-input-grid input {
+    padding: 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-size: 16px;
+    text-align: center;
+}
+
+.custom-matrix-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.custom-matrix-controls button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: #3979D6;
+    color: white;
+    cursor: pointer;
+}
+
+#resetCustomMatrix {
+    background-color: #64748B;
+}
+
+#customMatrixInfo {
+    padding: 12px;
+    background-color: white;
+    border: 1px solid #E1E6EF;
+    border-radius: 6px;
+    color: #344054;
+}
+
+
+/* ============================= */
+/* NAVIGASI ANTAR MODUL */
+/* ============================= */
+
+html {
+    scroll-behavior: smooth;
+}
+
+.main-content section[id] {
+    scroll-margin-top: 25px;
+}
+
+.module-section {
+    background-color: #FFFFFF;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.module-section h2 {
+    margin-bottom: 12px;
+    font-size: 20px;
+}
+
+.module-section p {
+    color: #778397;
+    line-height: 1.6;
+}
+
+.module-placeholder {
+    margin-top: 20px;
+    padding: 25px;
+    border: 1px dashed #CBD5E1;
+    border-radius: 8px;
+    color: #64748B;
+    background-color: #F8FAFD;
+    text-align: center;
 }
