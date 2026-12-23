@@ -1216,3 +1216,911 @@ pilihanOperasiMatriks.addEventListener("change", function () {
 
 aturTampilanOperasiMatriks();
 buatSemuaInputMatriks();
+
+
+
+// ====================================
+// MODUL DETERMINAN
+// ====================================
+
+// Mengambil elemen HTML
+const pilihanOrdoDet = document.getElementById("detOrder");
+
+const inputDeterminan =
+    document.getElementById("detMatrixInputs");
+
+const hasilDeterminan =
+    document.getElementById("determinantResult");
+
+
+// ====================================
+// 1. MEMBUAT INPUT MATRIKS
+// ====================================
+
+function buatInputDeterminan() {
+
+    const ordo = Number(pilihanOrdoDet.value);
+
+    // Validasi ordo matriks
+    if (
+        !Number.isInteger(ordo) ||
+        ordo < 2 ||
+        ordo > 4
+    ) {
+        alert("Ordo matriks harus 2, 3, atau 4.");
+        return;
+    }
+
+    inputDeterminan.innerHTML = "";
+
+    // Menentukan jumlah kolom input
+    inputDeterminan.style.gridTemplateColumns =
+        `repeat(${ordo}, minmax(65px, 85px))`;
+
+    // Membuat input sebanyak ordo × ordo
+    for (let i = 0; i < ordo; i++) {
+
+        for (let j = 0; j < ordo; j++) {
+
+            const input = document.createElement("input");
+
+            input.type = "number";
+            input.step = "any";
+            input.value = "0";
+
+            input.id = `det_${i}_${j}`;
+
+            input.setAttribute(
+                "aria-label",
+                `Matriks A baris ${i + 1} kolom ${j + 1}`
+            );
+
+            inputDeterminan.appendChild(input);
+        }
+    }
+
+    hasilDeterminan.textContent =
+        "Masukkan elemen matriks, lalu klik Hitung Determinan.";
+}
+
+
+// ====================================
+// 2. MEMBACA NILAI MATRIKS
+// ====================================
+
+function bacaMatriksDeterminan() {
+
+    const ordo = Number(pilihanOrdoDet.value);
+
+    const matriks = [];
+
+    for (let i = 0; i < ordo; i++) {
+
+        const baris = [];
+
+        for (let j = 0; j < ordo; j++) {
+
+            const input = document.getElementById(
+                `det_${i}_${j}`
+            );
+
+            if (!input || input.value.trim() === "") {
+                throw new Error(
+                    `Elemen baris ${i + 1}, kolom ${j + 1} belum diisi.`
+                );
+            }
+
+            const nilai = Number(input.value);
+
+            if (!Number.isFinite(nilai)) {
+                throw new Error("Terdapat angka yang tidak valid.");
+            }
+
+            baris.push(nilai);
+        }
+
+        matriks.push(baris);
+    }
+
+    return matriks;
+}
+
+
+// ====================================
+// 3. MEMBUAT MINOR MATRIKS
+// ====================================
+
+function buatMinorDeterminan(matriks, barisHapus, kolomHapus) {
+
+    const minor = [];
+
+    for (let i = 0; i < matriks.length; i++) {
+
+        if (i === barisHapus) {
+            continue;
+        }
+
+        const barisMinor = [];
+
+        for (let j = 0; j < matriks[i].length; j++) {
+
+            if (j === kolomHapus) {
+                continue;
+            }
+
+            barisMinor.push(matriks[i][j]);
+        }
+
+        minor.push(barisMinor);
+    }
+
+    return minor;
+}
+
+
+// ====================================
+// 4. MENGHITUNG DETERMINAN
+// METODE EKSPANSI KOFAKTOR
+// ====================================
+
+function hitungDeterminan(matriks) {
+
+    const ordo = matriks.length;
+
+    // Kasus matriks 1 × 1
+    if (ordo === 1) {
+        return matriks[0][0];
+    }
+
+    // Kasus matriks 2 × 2
+    if (ordo === 2) {
+
+        return (
+            matriks[0][0] * matriks[1][1] -
+            matriks[0][1] * matriks[1][0]
+        );
+    }
+
+    // Kasus matriks 3 × 3 atau lebih
+    let determinan = 0;
+
+    for (let j = 0; j < ordo; j++) {
+
+        const minor = buatMinorDeterminan(
+            matriks,
+            0,
+            j
+        );
+
+        const tanda = j % 2 === 0 ? 1 : -1;
+
+        determinan +=
+            tanda *
+            matriks[0][j] *
+            hitungDeterminan(minor);
+    }
+
+    return determinan;
+}
+
+
+// ====================================
+// 5. FORMAT ANGKA
+// ====================================
+
+function formatDeterminan(nilai) {
+
+    const hasil = Number(nilai.toFixed(6));
+
+    return Object.is(hasil, -0) ? "0" : String(hasil);
+}
+
+
+// ====================================
+// 6. MENAMPILKAN PROSES PERHITUNGAN
+// ====================================
+
+function tampilkanProsesDeterminan(matriks, hasil) {
+
+    const ordo = matriks.length;
+
+    let proses = "";
+
+    if (ordo === 2) {
+
+        const a = matriks[0][0];
+        const b = matriks[0][1];
+        const c = matriks[1][0];
+        const d = matriks[1][1];
+
+        proses = `
+            <p><strong>Rumus determinan 2 × 2:</strong></p>
+
+            <p>
+                det(A) = (a × d) - (b × c)
+            </p>
+
+            <p>
+                det(A) =
+                (${a} × ${d}) -
+                (${b} × ${c})
+            </p>
+
+            <p>
+                det(A) =
+                ${formatDeterminan(a * d)} -
+                ${formatDeterminan(b * c)}
+            </p>
+        `;
+
+    } else {
+
+        const daftarMinor = [];
+
+        let ekspansi = [];
+
+        for (let j = 0; j < ordo; j++) {
+
+            const minor = buatMinorDeterminan(
+                matriks,
+                0,
+                j
+            );
+
+            const nilaiMinor = hitungDeterminan(minor);
+
+            const tanda = j % 2 === 0 ? "+" : "-";
+
+            ekspansi.push(
+                `(${matriks[0][j]} × ${formatDeterminan(nilaiMinor)})`
+            );
+
+            daftarMinor.push(`
+                <p>
+                    <strong>Minor M₁${j + 1}:</strong>
+                    det(M₁${j + 1}) =
+                    ${formatDeterminan(nilaiMinor)}
+                </p>
+            `);
+
+            // Menampilkan perhitungan minor 2 × 2
+            if (minor.length === 2) {
+
+                const nilai =
+                    `(${minor[0][0]} × ${minor[1][1]}) - ` +
+                    `(${minor[0][1]} × ${minor[1][0]})`;
+
+                daftarMinor.push(`
+                    <p class="det-explanation">
+                        = ${nilai} =
+                        ${formatDeterminan(nilaiMinor)}
+                    </p>
+                `);
+            }
+        }
+
+        proses = `
+            <p>
+                <strong>Metode ekspansi kofaktor baris pertama:</strong>
+            </p>
+
+            <p>
+                det(A) =
+                ${ekspansi.map((item, index) =>
+                    index === 0
+                        ? item
+                        : (index % 2 === 0 ? " + " : " - ") +
+                          item.replace(/^\(/, "").replace(/\)$/, "")
+                ).join("")}
+            </p>
+
+            <p><strong>Nilai determinan minor:</strong></p>
+
+            ${daftarMinor.join("")}
+        `;
+    }
+
+    hasilDeterminan.innerHTML = `
+        ${proses}
+
+        <hr>
+
+        <p>
+            <strong>Hasil akhir:</strong>
+        </p>
+
+        <p class="det-value">
+            det(A) = ${formatDeterminan(hasil)}
+        </p>
+    `;
+}
+
+
+// ====================================
+// 7. MENAMPILKAN STATUS MATRIKS
+// ====================================
+
+function tampilkanStatusDeterminan(hasil) {
+
+    const status = document.createElement("p");
+
+    status.className = "det-status";
+
+    const toleransi = 1e-10;
+
+    if (Math.abs(hasil) <= toleransi) {
+
+        status.textContent =
+            "Matriks Singular (determinan = 0).";
+
+        status.style.color = "#DC2626";
+
+        const penjelasan = document.createElement("p");
+
+        penjelasan.className = "det-explanation";
+
+        penjelasan.textContent =
+            "Matriks tidak memiliki invers. Baris atau kolom matriks saling bergantung secara linier.";
+
+        hasilDeterminan.appendChild(status);
+        hasilDeterminan.appendChild(penjelasan);
+
+    } else {
+
+        status.textContent =
+            "Matriks Nonsingular (determinan ≠ 0).";
+
+        status.style.color = "#16A34A";
+
+        const penjelasan = document.createElement("p");
+
+        penjelasan.className = "det-explanation";
+
+        penjelasan.textContent =
+            "Matriks memiliki invers dan semua baris serta kolomnya bebas linier.";
+
+        hasilDeterminan.appendChild(status);
+        hasilDeterminan.appendChild(penjelasan);
+    }
+}
+
+
+// ====================================
+// 8. MENJALANKAN PERHITUNGAN
+// ====================================
+
+function jalankanDeterminan() {
+
+    try {
+
+        const matriks = bacaMatriksDeterminan();
+
+        const hasil = hitungDeterminan(matriks);
+
+        tampilkanProsesDeterminan(matriks, hasil);
+
+        tampilkanStatusDeterminan(hasil);
+
+    } catch (error) {
+
+        hasilDeterminan.textContent = error.message;
+
+        hasilDeterminan.style.color = "#DC2626";
+    }
+}
+
+
+// ====================================
+// 9. EVENT LISTENER
+// ====================================
+
+// Tombol Buat Matriks
+document.getElementById("generateDetMatrix")
+    .addEventListener("click", function () {
+
+        buatInputDeterminan();
+    });
+
+
+// Pilihan ordo matriks
+pilihanOrdoDet.addEventListener("change", function () {
+
+    buatInputDeterminan();
+});
+
+
+// Tombol Hitung Determinan
+document.getElementById("calculateDeterminant")
+    .addEventListener("click", function () {
+
+        jalankanDeterminan();
+    });
+
+
+// ====================================
+// 10. INISIALISASI
+// ====================================
+
+buatInputDeterminan();
+
+
+
+// ====================================
+// MODUL OPERASI BARIS ELEMENTER (OBE)
+// METODE GAUSS-JORDAN
+// ====================================
+
+
+// Mengambil elemen HTML
+const obeRowsInput = document.getElementById("obeRows");
+const obeColsInput = document.getElementById("obeCols");
+
+const obeMatrixInputs =
+    document.getElementById("obeMatrixInputs");
+
+const obeFinalResult =
+    document.getElementById("obeFinalResult");
+
+const obeSteps =
+    document.getElementById("obeSteps");
+
+const OBE_EPSILON = 1e-10;
+
+
+// ====================================
+// 1. MEMBUAT INPUT MATRIKS OBE
+// ====================================
+
+function buatInputOBE() {
+
+    const jumlahBaris = Number(obeRowsInput.value);
+    const jumlahKolom = Number(obeColsInput.value);
+
+    // Validasi ukuran matriks
+    if (
+        !Number.isInteger(jumlahBaris) ||
+        !Number.isInteger(jumlahKolom) ||
+        jumlahBaris < 1 ||
+        jumlahBaris > 5 ||
+        jumlahKolom < 1 ||
+        jumlahKolom > 5
+    ) {
+        alert("Ukuran matriks harus antara 1 sampai 5.");
+        return;
+    }
+
+    obeMatrixInputs.innerHTML = "";
+
+    obeMatrixInputs.style.gridTemplateColumns =
+        `repeat(${jumlahKolom}, minmax(65px, 85px))`;
+
+    for (let i = 0; i < jumlahBaris; i++) {
+
+        for (let j = 0; j < jumlahKolom; j++) {
+
+            const input = document.createElement("input");
+
+            input.type = "number";
+            input.step = "any";
+            input.value = "0";
+
+            input.id = `obe_${i}_${j}`;
+
+            input.setAttribute(
+                "aria-label",
+                `Matriks OBE baris ${i + 1} kolom ${j + 1}`
+            );
+
+            obeMatrixInputs.appendChild(input);
+        }
+    }
+
+    obeFinalResult.textContent =
+        "Masukkan nilai matriks, lalu tekan Proses Operasi Baris Elementer.";
+
+    obeSteps.textContent =
+        "Langkah-langkah OBE akan ditampilkan di sini.";
+}
+
+
+// ====================================
+// 2. MEMBACA MATRIKS INPUT
+// ====================================
+
+function bacaMatriksOBE() {
+
+    const jumlahBaris = Number(obeRowsInput.value);
+    const jumlahKolom = Number(obeColsInput.value);
+
+    const matriks = [];
+
+    for (let i = 0; i < jumlahBaris; i++) {
+
+        const baris = [];
+
+        for (let j = 0; j < jumlahKolom; j++) {
+
+            const input = document.getElementById(
+                `obe_${i}_${j}`
+            );
+
+            if (!input || input.value.trim() === "") {
+
+                throw new Error(
+                    `Elemen baris ${i + 1}, kolom ${j + 1} belum diisi.`
+                );
+            }
+
+            const nilai = Number(input.value);
+
+            if (!Number.isFinite(nilai)) {
+                throw new Error("Masukkan angka yang valid.");
+            }
+
+            baris.push(nilai);
+        }
+
+        matriks.push(baris);
+    }
+
+    return matriks;
+}
+
+
+// ====================================
+// 3. FORMAT ANGKA
+// ====================================
+
+function formatAngkaOBE(nilai) {
+
+    if (Math.abs(nilai) < OBE_EPSILON) {
+        return "0";
+    }
+
+    const hasil = Number(nilai.toFixed(6));
+
+    return String(hasil);
+}
+
+
+// ====================================
+// 4. MENYIMPAN LANGKAH OBE
+// ====================================
+
+function simpanLangkahOBE(daftarLangkah, keterangan, matriks) {
+
+    daftarLangkah.push({
+
+        keterangan: keterangan,
+
+        matriks: matriks.map(function (baris) {
+            return [...baris];
+        })
+
+    });
+}
+
+
+// ====================================
+// 5. ALGORITMA GAUSS-JORDAN
+// ====================================
+
+function hitungOBE(matriksInput) {
+
+    // Salin matriks agar input asli tidak berubah
+    const matriks = matriksInput.map(function (baris) {
+        return [...baris];
+    });
+
+    const jumlahBaris = matriks.length;
+    const jumlahKolom = matriks[0].length;
+
+    let barisPivot = 0;
+
+    const daftarLangkah = [];
+
+    // Simpan matriks awal
+    simpanLangkahOBE(
+        daftarLangkah,
+        "Matriks awal sebelum dilakukan operasi baris elementer.",
+        matriks
+    );
+
+
+    // Memeriksa setiap kolom untuk mencari pivot
+    for (
+        let kolom = 0;
+        kolom < jumlahKolom && barisPivot < jumlahBaris;
+        kolom++
+    ) {
+
+        // Mencari pivot terbesar berdasarkan nilai absolut
+        let barisTerbaik = barisPivot;
+
+        for (let i = barisPivot + 1; i < jumlahBaris; i++) {
+
+            if (
+                Math.abs(matriks[i][kolom]) >
+                Math.abs(matriks[barisTerbaik][kolom])
+            ) {
+                barisTerbaik = i;
+            }
+        }
+
+
+        // Jika seluruh kandidat pivot mendekati nol,
+        // lewati kolom tersebut
+        if (
+            Math.abs(matriks[barisTerbaik][kolom]) <
+            OBE_EPSILON
+        ) {
+            continue;
+        }
+
+
+        // --------------------------------
+        // A. PERTUKARAN BARIS
+        // --------------------------------
+
+        if (barisTerbaik !== barisPivot) {
+
+            const sementara = matriks[barisPivot];
+
+            matriks[barisPivot] = matriks[barisTerbaik];
+
+            matriks[barisTerbaik] = sementara;
+
+            simpanLangkahOBE(
+                daftarLangkah,
+                `Tukar baris R${barisPivot + 1} dengan R${barisTerbaik + 1}.`,
+                matriks
+            );
+        }
+
+
+        // --------------------------------
+        // B. MEMBUAT PIVOT MENJADI 1
+        // --------------------------------
+
+        const nilaiPivot = matriks[barisPivot][kolom];
+
+        if (Math.abs(nilaiPivot - 1) >= OBE_EPSILON) {
+
+            for (let j = 0; j < jumlahKolom; j++) {
+
+                matriks[barisPivot][j] /= nilaiPivot;
+
+            }
+
+            // Bersihkan nilai sangat kecil
+            for (let j = 0; j < jumlahKolom; j++) {
+
+                if (Math.abs(matriks[barisPivot][j]) < OBE_EPSILON) {
+                    matriks[barisPivot][j] = 0;
+                }
+            }
+
+            simpanLangkahOBE(
+                daftarLangkah,
+                `R${barisPivot + 1} → R${barisPivot + 1} / ${formatAngkaOBE(nilaiPivot)}.`,
+                matriks
+            );
+        }
+
+
+        // --------------------------------
+        // C. MENGHILANGKAN NILAI
+        // DI ATAS DAN DI BAWAH PIVOT
+        // --------------------------------
+
+        for (let i = 0; i < jumlahBaris; i++) {
+
+            if (i === barisPivot) {
+                continue;
+            }
+
+            const faktor = matriks[i][kolom];
+
+            if (Math.abs(faktor) < OBE_EPSILON) {
+                matriks[i][kolom] = 0;
+                continue;
+            }
+
+            for (let j = 0; j < jumlahKolom; j++) {
+
+                matriks[i][j] -=
+                    faktor * matriks[barisPivot][j];
+
+                if (Math.abs(matriks[i][j]) < OBE_EPSILON) {
+                    matriks[i][j] = 0;
+                }
+            }
+
+            simpanLangkahOBE(
+                daftarLangkah,
+                `R${i + 1} → R${i + 1} - (${formatAngkaOBE(faktor)})R${barisPivot + 1}.`,
+                matriks
+            );
+        }
+
+
+        // Pindah ke baris pivot berikutnya
+        barisPivot++;
+    }
+
+
+    // Hasil akhir berbentuk RREF
+    return {
+
+        hasil: matriks,
+
+        rank: barisPivot,
+
+        langkah: daftarLangkah
+
+    };
+}
+
+
+// ====================================
+// 6. MEMBUAT TAMPILAN MATRIKS
+// ====================================
+
+function buatGridTampilanOBE(matriks) {
+
+    const grid = document.createElement("div");
+
+    grid.className = "obe-matrix-grid";
+
+    grid.style.gridTemplateColumns =
+        `repeat(${matriks[0].length}, minmax(48px, auto))`;
+
+    for (let i = 0; i < matriks.length; i++) {
+
+        for (let j = 0; j < matriks[0].length; j++) {
+
+            const elemen = document.createElement("span");
+
+            elemen.textContent =
+                formatAngkaOBE(matriks[i][j]);
+
+            grid.appendChild(elemen);
+        }
+    }
+
+    return grid;
+}
+
+
+// ====================================
+// 7. MENAMPILKAN SEMUA LANGKAH OBE
+// ====================================
+
+function tampilkanLangkahOBE(daftarLangkah) {
+
+    obeSteps.innerHTML = "";
+
+    daftarLangkah.forEach(function (langkah, indeks) {
+
+        const kartu = document.createElement("div");
+
+        kartu.className = "obe-step-card";
+
+        const judul = document.createElement("h4");
+
+        if (indeks === 0) {
+
+            judul.textContent = "Matriks Awal";
+
+        } else {
+
+            judul.textContent = `Langkah ${indeks}`;
+        }
+
+        const keterangan = document.createElement("p");
+
+        keterangan.textContent = langkah.keterangan;
+
+        const matriks = buatGridTampilanOBE(langkah.matriks);
+
+        kartu.appendChild(judul);
+        kartu.appendChild(keterangan);
+        kartu.appendChild(matriks);
+
+        obeSteps.appendChild(kartu);
+    });
+}
+
+
+// ====================================
+// 8. MENAMPILKAN HASIL AKHIR DAN RANK
+// ====================================
+
+function tampilkanHasilOBE(hasil, rank) {
+
+    obeFinalResult.innerHTML = "";
+
+    const judul = document.createElement("h4");
+
+    judul.textContent = "Matriks Eselon Baris Tereduksi (RREF)";
+
+    const matriks = buatGridTampilanOBE(hasil);
+
+    const informasiRank = document.createElement("div");
+
+    informasiRank.className = "obe-rank";
+
+    informasiRank.textContent = `Rank Matriks = ${rank}`;
+
+    const catatan = document.createElement("p");
+
+    catatan.className = "obe-note";
+
+    catatan.textContent =
+        `Terdapat ${rank} baris pivot atau baris yang memiliki leading 1.`;
+
+    obeFinalResult.appendChild(judul);
+    obeFinalResult.appendChild(matriks);
+    obeFinalResult.appendChild(informasiRank);
+    obeFinalResult.appendChild(catatan);
+}
+
+
+// ====================================
+// 9. MENJALANKAN PROSES OBE
+// ====================================
+
+function jalankanOBE() {
+
+    try {
+
+        obeFinalResult.innerHTML = "";
+        obeSteps.innerHTML = "";
+
+        const matriksAwal = bacaMatriksOBE();
+
+        const hasilPerhitungan = hitungOBE(matriksAwal);
+
+        tampilkanHasilOBE(
+            hasilPerhitungan.hasil,
+            hasilPerhitungan.rank
+        );
+
+        tampilkanLangkahOBE(
+            hasilPerhitungan.langkah
+        );
+
+    } catch (error) {
+
+        obeFinalResult.textContent = error.message;
+
+        obeFinalResult.style.color = "#DC2626";
+    }
+}
+
+
+// ====================================
+// 10. EVENT LISTENER
+// ====================================
+
+// Tombol membuat matriks
+document.getElementById("generateOBEMatrix")
+    .addEventListener("click", function () {
+
+        buatInputOBE();
+    });
+
+
+// Tombol memproses OBE
+document.getElementById("calculateOBE")
+    .addEventListener("click", function () {
+
+        jalankanOBE();
+    });
+
+
+// ====================================
+// 11. INISIALISASI MATRIKS AWAL
+// ====================================
+
+buatInputOBE();

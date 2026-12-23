@@ -994,3 +994,259 @@ html {
         padding: 15px;
     }
 }
+
+
+
+/* ================================= */
+/* MODUL DETERMINAN */
+/* ================================= */
+
+#determinan-obe .matrix-tool {
+    margin-top: 25px;
+    padding: 22px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 12px;
+}
+
+#determinan-obe .matrix-tool > h3 {
+    color: #263449;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+#determinan-obe .matrix-tool > p {
+    color: #778397;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+/* Pengaturan ordo matriks */
+
+#determinan-obe .dimension-group {
+    width: fit-content;
+    min-width: 220px;
+    margin-bottom: 18px;
+}
+
+#detOrder {
+    padding: 10px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+    font-size: 14px;
+    color: #263449;
+}
+
+/* Area input determinan */
+
+#determin anMatrixInputs {
+    display: grid;
+}
+
+#detMatrixInputs {
+    display: grid;
+    gap: 9px;
+    width: max-content;
+    max-width: 100%;
+    margin-bottom: 18px;
+}
+
+#detMatrixInputs input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 6px;
+    text-align: center;
+    font-size: 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+}
+
+#determinantResult {
+    padding: 16px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 8px;
+    color: #475569;
+    line-height: 1.8;
+    overflow-x: auto;
+}
+
+#determinantResult .det-value {
+    color: #3979D6;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+#determinantResult .det-status {
+    margin-top: 10px;
+    font-weight: 600;
+}
+
+#determinantResult .det-explanation {
+    margin-top: 12px;
+    color: #64748B;
+    font-size: 13px;
+}
+
+/* Tombol determinan */
+
+#generateDetMatrix,
+#calculateDeterminant {
+    padding: 11px 18px;
+    margin: 5px 0 18px;
+    border: none;
+    border-radius: 7px;
+    background-color: #3979D6;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#generateDetMatrix:hover,
+#calculateDeterminant:hover {
+    background-color: #245DAF;
+}
+
+/* Responsif */
+
+@media (max-width: 768px) {
+    #determinan-obe .matrix-tool {
+        padding: 15px;
+    }
+}
+
+
+
+/* ================================= */
+/* MODUL OPERASI BARIS ELEMENTER */
+/* ================================= */
+
+#obeMatrixInputs {
+    display: grid;
+    gap: 9px;
+    width: max-content;
+    max-width: 100%;
+    margin: 15px 0 20px;
+}
+
+#obeMatrixInputs input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 6px;
+    text-align: center;
+    font-size: 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+}
+
+#generateOBEMatrix,
+#calculateOBE {
+    padding: 11px 18px;
+    margin: 5px 5px 15px 0;
+    border: none;
+    border-radius: 7px;
+    background-color: #3979D6;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#generateOBEMatrix:hover,
+#calculateOBE:hover {
+    background-color: #245DAF;
+}
+
+/* Hasil akhir OBE */
+
+#obeFinalResult {
+    padding: 16px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 8px;
+    overflow-x: auto;
+    color: #475569;
+}
+
+/* Daftar langkah OBE */
+
+#obeSteps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.obe-step-card {
+    padding: 16px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.obe-step-card h4 {
+    margin-bottom: 10px;
+    color: #263449;
+    font-size: 14px;
+}
+
+.obe-step-card p {
+    margin-bottom: 12px;
+    color: #64748B;
+    font-size: 13px;
+}
+
+.obe-matrix-grid {
+    display: grid;
+    width: max-content;
+    gap: 7px;
+}
+
+.obe-matrix-grid span {
+    min-width: 48px;
+    padding: 8px;
+    text-align: center;
+    background-color: #EFF6FF;
+    border-radius: 5px;
+    color: #245DAF;
+    font-weight: 600;
+}
+
+.obe-rank {
+    margin-top: 15px;
+    padding: 15px;
+    background-color: #EFF6FF;
+    border-radius: 8px;
+    color: #245DAF;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.obe-note {
+    margin-top: 12px;
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    #obeMatrixInputs {
+        overflow-x: auto;
+    }
+
+    #generateOBEMatrix,
+    #calculateOBE {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    .obe-step-card {
+        padding: 12px;
+    }
+}

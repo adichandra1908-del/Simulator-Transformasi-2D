@@ -464,15 +464,162 @@
 
 
         <!-- Modul Determinan dan OBE -->
+        
         <section class="module-section" id="determinan-obe">
+
             <h2>Determinan & OBE</h2>
+
             <p>
-                Pelajari determinan matriks dan operasi baris elementer.
+                Pelajari perhitungan determinan dan operasi baris
+                elementer untuk menganalisis matriks.
             </p>
-            <div class="module-placeholder">
-                Modul Determinan & OBE akan dikembangkan di sini.
+
+            <!-- DETERMINAN -->
+            <div class="matrix-tool">
+
+                <h3>1. Kalkulator Determinan</h3>
+
+                <p>
+                    Masukkan matriks persegi untuk menghitung nilai determinan.
+                </p>
+
+                <div class="dimension-group">
+
+                    <label for="detOrder">Ordo Matriks</label>
+
+                    <select id="detOrder">
+                        <option value="2">2 × 2</option>
+                        <option value="3">3 × 3</option>
+                        <option value="4">4 × 4</option>
+                    </select>
+
+                </div>
+
+                <button type="button" id="generateDetMatrix">
+                    Buat Matriks
+                </button>
+
+                <div class="matrix-input-card">
+
+                    <h3>Matriks A</h3>
+
+                    <div id="detMatrixInputs"
+                        class="matrix-input-grid">
+                    </div>
+
+                </div>
+
+                <button type="button" id="calculateDeterminant">
+                    Hitung Determinan
+                </button>
+
+                <div class="matrix-result-section">
+
+                    <h3>Hasil Determinan</h3>
+
+                    <div id="determinantResult">
+                        Hasil determinan akan ditampilkan di sini.
+                    </div>
+
+                </div>
+
             </div>
+
+
+            <!-- OBE -->
+            <div class="matrix-tool">
+
+                <h3>2. Operasi Baris Elementer (OBE)</h3>
+
+                <p>
+                    Gunakan operasi baris elementer untuk menyederhanakan
+                    matriks dan menentukan rank.
+                </p>
+
+                
+                <!-- Kalkulator OBE -->
+                <div class="matrix-tool">
+
+                    
+
+                    <!-- Pengaturan Ukuran Matriks -->
+                    <div class="matrix-dimensions">
+
+                        <div class="dimension-group">
+
+                            <h3>Ukuran Matriks</h3>
+
+                            <label for="obeRows">Jumlah Baris</label>
+                            <input
+                                type="number"
+                                id="obeRows"
+                                min="1"
+                                max="5"
+                                value="3"
+                            >
+
+                            <label for="obeCols">Jumlah Kolom</label>
+                            <input
+                                type="number"
+                                id="obeCols"
+                                min="1"
+                                max="5"
+                                value="3"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <!-- Matriks Input -->
+                    <div class="matrix-input-card">
+
+                        <h3>Matriks Awal (A)</h3>
+
+                        <div
+                            id="obeMatrixInputs"
+                            class="matrix-input-grid">
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="generateOBEMatrix">
+                        Buat Matriks
+                    </button>
+
+                    <button type="button" id="calculateOBE">
+                        Proses Operasi Baris Elementer
+                    </button>
+
+                    <!-- Hasil Akhir -->
+                    <div class="matrix-result-section">
+
+                        <h3>Hasil OBE</h3>
+
+                        <div id="obeFinalResult">
+                            Hasil matriks akan ditampilkan di sini.
+                        </div>
+
+                    </div>
+
+                    <!-- Langkah OBE -->
+                    <div class="matrix-result-section">
+
+                        <h3>Langkah-langkah OBE</h3>
+
+                        <div id="obeSteps">
+                            Langkah operasi baris akan ditampilkan di sini.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
         </section>
+
 
 
         <!-- Modul SPL -->
