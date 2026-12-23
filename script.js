@@ -154,13 +154,14 @@ function gambarSumbu() {
 // ====================================
 
 
+
 function gambarHurufF() {
 
     // Menggambar huruf F asli
     gambarBangun(matriksF, "#94A3B8", true);
 
-    // Menghitung koordinat hasil transformasi
-    const hasilTransformasi = [];
+    // Menyiapkan matriks hasil transformasi
+    const hasilTransformasi = [[], []];
 
     for (let i = 0; i < matriksF[0].length; i++) {
 
@@ -176,7 +177,9 @@ function gambarHurufF() {
             matriksTransformasi[1][0] * x +
             matriksTransformasi[1][1] * y;
 
-        hasilTransformasi.push([xBaru, yBaru]);
+        // Simpan koordinat X dan Y secara terpisah
+        hasilTransformasi[0].push(xBaru);
+        hasilTransformasi[1].push(yBaru);
     }
 
     // Menggambar huruf F hasil transformasi
@@ -458,6 +461,64 @@ document.getElementById("resetRotation")
 
         perbaruiMatriksGabungan();
     });
+
+
+    /* ============================= */
+/* TRANSFORMASI REFLEKSI */
+/* ============================= */
+
+// Refleksi terhadap sumbu X
+document.getElementById("reflectX").addEventListener("click", function () {
+
+    const matriksRefleksiX = [
+        [1, 0],
+        [0, -1]
+    ];
+
+    daftarTransformasi.push({
+        jenis: "refleksi",
+        matriks: matriksRefleksiX
+    });
+
+    perbaruiMatriksGabungan();
+
+    document.getElementById("reflectionInfo").innerText =
+        "Refleksi terhadap sumbu X berhasil diterapkan.";
+});
+
+
+// Refleksi terhadap sumbu Y
+document.getElementById("reflectY").addEventListener("click", function () {
+
+    const matriksRefleksiY = [
+        [-1, 0],
+        [0, 1]
+    ];
+
+    daftarTransformasi.push({
+        jenis: "refleksi",
+        matriks: matriksRefleksiY
+    });
+
+    perbaruiMatriksGabungan();
+
+    document.getElementById("reflectionInfo").innerText =
+        "Refleksi terhadap sumbu Y berhasil diterapkan.";
+});
+
+
+// Reset seluruh refleksi
+document.getElementById("resetReflection").addEventListener("click", function () {
+
+    daftarTransformasi = daftarTransformasi.filter(function (transformasi) {
+        return transformasi.jenis !== "refleksi";
+    });
+
+    perbaruiMatriksGabungan();
+
+    document.getElementById("reflectionInfo").innerText =
+        "Seluruh transformasi refleksi telah di-reset.";
+});
 
 // ====================================
 // MENAMPILKAN MATRIKS GABUNGAN

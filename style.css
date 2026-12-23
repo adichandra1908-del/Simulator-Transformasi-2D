@@ -371,3 +371,52 @@ header p {
     color: #526174;
     font-size: 14px;
 }
+
+
+/* ============================= */
+/* TRANSFORMASI REFLEKSI */
+/* ============================= */
+
+.reflection-controls {
+    padding: 20px;
+    margin-top: 20px;
+    background-color: #F8FAFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 10px;
+}
+
+.reflection-controls h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #263445;
+}
+
+.reflection-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.reflection-controls button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: #3979D6;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.reflection-controls button:hover {
+    background-color: #245DAF;
+}
+
+#reflectionInfo {
+    padding: 12px;
+    margin-top: 10px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 6px;
+    color: #344054;
+}
