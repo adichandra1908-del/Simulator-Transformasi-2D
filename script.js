@@ -724,3 +724,495 @@ menuNavigasi.forEach(function (menu) {
     });
 
 });
+
+
+
+// ====================================
+// OPERASI MATRIKS
+// ====================================
+
+// Mengambil elemen HTML
+const pilihanOperasiMatriks =
+    document.getElementById("matrixOperation");
+
+const barisA = document.getElementById("matrixARows");
+const kolomA = document.getElementById("matrixACols");
+
+const barisB = document.getElementById("matrixBRows");
+const kolomB = document.getElementById("matrixBCols");
+
+const inputMatriksA =
+    document.getElementById("matrixAInputs");
+
+const inputMatriksB =
+    document.getElementById("matrixBInputs");
+
+const konfigurasiMatriksB =
+    document.getElementById("matrixBConfig");
+
+const bagianMatriksB =
+    document.getElementById("matrixBSection");
+
+const konfigurasiSkalar =
+    document.getElementById("scalarConfig");
+
+const hasilMatriks =
+    document.getElementById("matrixResult");
+
+
+// ====================================
+// 1. MEMBUAT INPUT MATRIKS OTOMATIS
+// ====================================
+
+function buatInputMatriks(container, jumlahBaris, jumlahKolom, nama) {
+
+    container.innerHTML = "";
+
+    // Mengatur jumlah kolom pada tampilan CSS
+    container.style.gridTemplateColumns =
+        `repeat(${jumlahKolom}, minmax(65px, 85px))`;
+
+    for (let i = 0; i < jumlahBaris; i++) {
+
+        for (let j = 0; j < jumlahKolom; j++) {
+
+            const input = document.createElement("input");
+
+            input.type = "number";
+            input.step = "any";
+            input.value = "0";
+
+            input.id = `${nama}_${i}_${j}`;
+            input.setAttribute(
+                "aria-label",
+                `${nama} baris ${i + 1} kolom ${j + 1}`
+            );
+
+            container.appendChild(input);
+        }
+    }
+}
+
+
+// ====================================
+// 2. MENGATUR TAMPILAN SESUAI OPERASI
+// ====================================
+
+function aturTampilanOperasiMatriks() {
+
+    const operasi = pilihanOperasiMatriks.value;
+
+    const membutuhkanB =
+        operasi === "addition" ||
+        operasi === "multiplication";
+
+    const membutuhkanSkalar =
+        operasi === "scalar";
+
+    konfigurasiMatriksB.style.display =
+        membutuhkanB ? "flex" : "none";
+
+    bagianMatriksB.style.display =
+        membutuhkanB ? "block" : "none";
+
+    konfigurasiSkalar.style.display =
+        membutuhkanSkalar ? "flex" : "none";
+
+    hasilMatriks.innerHTML =
+        "Silakan masukkan elemen matriks, kemudian tekan tombol Hitung.";
+}
+
+
+// ====================================
+// 3. MEMBUAT MATRIKS A DAN B
+// ====================================
+
+function buatSemuaInputMatriks() {
+
+    const jumlahBarisA = Number(barisA.value);
+    const jumlahKolomA = Number(kolomA.value);
+
+    const jumlahBarisB = Number(barisB.value);
+    const jumlahKolomB = Number(kolomB.value);
+
+    const operasi = pilihanOperasiMatriks.value;
+
+    const membutuhkanB =
+        operasi === "addition" ||
+        operasi === "multiplication";
+
+    // Validasi ukuran matriks A
+    if (
+        !Number.isInteger(jumlahBarisA) ||
+        !Number.isInteger(jumlahKolomA) ||
+        jumlahBarisA < 1 ||
+        jumlahBarisA > 5 ||
+        jumlahKolomA < 1 ||
+        jumlahKolomA > 5
+    ) {
+        alert("Ukuran Matriks A harus antara 1 sampai 5.");
+        return;
+    }
+
+    // Validasi ukuran matriks B jika diperlukan
+    if (
+        membutuhkanB &&
+        (
+            !Number.isInteger(jumlahBarisB) ||
+            !Number.isInteger(jumlahKolomB) ||
+            jumlahBarisB < 1 ||
+            jumlahBarisB > 5 ||
+            jumlahKolomB < 1 ||
+            jumlahKolomB > 5
+        )
+    ) {
+        alert("Ukuran Matriks B harus antara 1 sampai 5.");
+        return;
+    }
+
+    // Membuat input Matriks A
+    buatInputMatriks(
+        inputMatriksA,
+        jumlahBarisA,
+        jumlahKolomA,
+        "matrixA"
+    );
+
+    // Membuat input Matriks B jika diperlukan
+    if (membutuhkanB) {
+
+        buatInputMatriks(
+            inputMatriksB,
+            jumlahBarisB,
+            jumlahKolomB,
+            "matrixB"
+        );
+    }
+
+    hasilMatriks.innerHTML =
+        "Matriks berhasil dibuat. Silakan masukkan angka.";
+}
+
+
+// ====================================
+// 4. MEMBACA NILAI MATRIKS
+// ====================================
+
+function bacaNilaiMatriks(nama, jumlahBaris, jumlahKolom) {
+
+    const matriks = [];
+
+    for (let i = 0; i < jumlahBaris; i++) {
+
+        const baris = [];
+
+        for (let j = 0; j < jumlahKolom; j++) {
+
+            const input = document.getElementById(
+                `${nama}_${i}_${j}`
+            );
+
+            if (!input || input.value.trim() === "") {
+                throw new Error(
+                    `Elemen ${nama} baris ${i + 1}, kolom ${j + 1} belum diisi.`
+                );
+            }
+
+            const nilai = Number(input.value);
+
+            if (!Number.isFinite(nilai)) {
+                throw new Error("Masukkan angka yang valid.");
+            }
+
+            baris.push(nilai);
+        }
+
+        matriks.push(baris);
+    }
+
+    return matriks;
+}
+
+
+// ====================================
+// 5. PENJUMLAHAN MATRIKS A + B
+// ====================================
+
+function hitungPenjumlahan(A, B) {
+
+    if (
+        A.length !== B.length ||
+        A[0].length !== B[0].length
+    ) {
+        throw new Error(
+            "Penjumlahan tidak bisa dilakukan karena ukuran A dan B berbeda."
+        );
+    }
+
+    const hasil = [];
+
+    for (let i = 0; i < A.length; i++) {
+
+        const baris = [];
+
+        for (let j = 0; j < A[0].length; j++) {
+
+            baris.push(A[i][j] + B[i][j]);
+        }
+
+        hasil.push(baris);
+    }
+
+    return hasil;
+}
+
+
+// ====================================
+// 6. PERKALIAN SKALAR kA
+// ====================================
+
+function hitungPerkalianSkalar(A, skalar) {
+
+    const hasil = [];
+
+    for (let i = 0; i < A.length; i++) {
+
+        const baris = [];
+
+        for (let j = 0; j < A[0].length; j++) {
+
+            baris.push(A[i][j] * skalar);
+        }
+
+        hasil.push(baris);
+    }
+
+    return hasil;
+}
+
+
+// ====================================
+// 7. TRANSPOSE MATRIKS
+// ====================================
+
+function hitungTranspose(A) {
+
+    const hasil = [];
+
+    for (let j = 0; j < A[0].length; j++) {
+
+        const baris = [];
+
+        for (let i = 0; i < A.length; i++) {
+
+            baris.push(A[i][j]);
+        }
+
+        hasil.push(baris);
+    }
+
+    return hasil;
+}
+
+
+// ====================================
+// 8. PERKALIAN MATRIKS A x B
+// ====================================
+
+function hitungPerkalianMatriks(A, B) {
+
+    const jumlahBarisA = A.length;
+    const jumlahKolomA = A[0].length;
+
+    const jumlahBarisB = B.length;
+    const jumlahKolomB = B[0].length;
+
+    // Validasi kolom A harus sama dengan baris B
+    if (jumlahKolomA !== jumlahBarisB) {
+
+        throw new Error(
+            "Perkalian tidak bisa dilakukan. Jumlah kolom A harus sama dengan jumlah baris B."
+        );
+    }
+
+    const hasil = [];
+
+    for (let i = 0; i < jumlahBarisA; i++) {
+
+        const baris = [];
+
+        for (let j = 0; j < jumlahKolomB; j++) {
+
+            let total = 0;
+
+            for (let k = 0; k < jumlahKolomA; k++) {
+
+                total += A[i][k] * B[k][j];
+            }
+
+            baris.push(total);
+        }
+
+        hasil.push(baris);
+    }
+
+    return hasil;
+}
+
+
+// ====================================
+// 9. MENAMPILKAN HASIL MATRIKS
+// ====================================
+
+function tampilkanHasilMatriks(matriks, judul) {
+
+    hasilMatriks.innerHTML = "";
+
+    const keterangan = document.createElement("h4");
+    keterangan.textContent = judul;
+
+    hasilMatriks.appendChild(keterangan);
+
+    const tampilan = document.createElement("div");
+
+    tampilan.className = "matrix-result-grid";
+
+    tampilan.style.gridTemplateColumns =
+        `repeat(${matriks[0].length}, minmax(48px, auto))`;
+
+    for (let i = 0; i < matriks.length; i++) {
+
+        for (let j = 0; j < matriks[0].length; j++) {
+
+            const elemen = document.createElement("span");
+
+            elemen.textContent =
+                Number(matriks[i][j].toFixed(6));
+
+            tampilan.appendChild(elemen);
+        }
+    }
+
+    hasilMatriks.appendChild(tampilan);
+
+    const ukuran = document.createElement("p");
+
+    ukuran.textContent =
+        `Ukuran hasil: ${matriks.length} × ${matriks[0].length}`;
+
+    hasilMatriks.appendChild(ukuran);
+}
+
+
+// ====================================
+// 10. MENJALANKAN OPERASI MATRIKS
+// ====================================
+
+function jalankanOperasiMatriks() {
+
+    try {
+
+        const operasi = pilihanOperasiMatriks.value;
+
+        const A = bacaNilaiMatriks(
+            "matrixA",
+            Number(barisA.value),
+            Number(kolomA.value)
+        );
+
+        let hasil;
+        let judul;
+
+        if (operasi === "addition") {
+
+            const B = bacaNilaiMatriks(
+                "matrixB",
+                Number(barisB.value),
+                Number(kolomB.value)
+            );
+
+            hasil = hitungPenjumlahan(A, B);
+            judul = "Hasil Penjumlahan A + B";
+
+        } else if (operasi === "scalar") {
+
+            const skalarInput =
+                document.getElementById("matrixScalar");
+
+            if (skalarInput.value.trim() === "") {
+                throw new Error("Masukkan nilai skalar.");
+            }
+
+            const skalar = Number(skalarInput.value);
+
+            if (!Number.isFinite(skalar)) {
+                throw new Error("Nilai skalar tidak valid.");
+            }
+
+            hasil = hitungPerkalianSkalar(A, skalar);
+            judul = `Hasil Perkalian ${skalar} × A`;
+
+        } else if (operasi === "transpose") {
+
+            hasil = hitungTranspose(A);
+            judul = "Hasil Transpose Matriks A";
+
+        } else if (operasi === "multiplication") {
+
+            const B = bacaNilaiMatriks(
+                "matrixB",
+                Number(barisB.value),
+                Number(kolomB.value)
+            );
+
+            hasil = hitungPerkalianMatriks(A, B);
+            judul = "Hasil Perkalian Matriks A × B";
+        }
+
+        tampilkanHasilMatriks(hasil, judul);
+
+    } catch (error) {
+
+        hasilMatriks.innerHTML = "";
+
+        const pesan = document.createElement("p");
+
+        pesan.className = "matrix-error";
+        pesan.textContent = error.message;
+
+        hasilMatriks.appendChild(pesan);
+    }
+}
+
+
+// ====================================
+// 11. EVENT LISTENER OPERASI MATRIKS
+// ====================================
+
+document.getElementById("generateMatrices")
+    .addEventListener("click", function () {
+
+        buatSemuaInputMatriks();
+    });
+
+
+document.getElementById("calculateMatrix")
+    .addEventListener("click", function () {
+
+        jalankanOperasiMatriks();
+    });
+
+
+pilihanOperasiMatriks.addEventListener("change", function () {
+
+    aturTampilanOperasiMatriks();
+    buatSemuaInputMatriks();
+});
+
+
+// ====================================
+// 12. INISIALISASI AWAL
+// ====================================
+
+aturTampilanOperasiMatriks();
+buatSemuaInputMatriks();

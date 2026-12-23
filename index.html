@@ -41,10 +41,86 @@
         <!-- Dashboard -->
         <section class="dashboard" id="dashboard">
             <h2>Selamat Datang di MatrixLab</h2>
-            <p>
-                Aplikasi interaktif untuk mempelajari transformasi
-                geometri menggunakan matriks berukuran 2 × 2.
-            </p>
+            
+            <div class="dashboard-header">
+                <div>
+                    <h1>Dashboard MatrixLab</h1>
+                    <p>
+                        Selamat datang di MatrixLab, simulator pembelajaran
+                        Aljabar Matriks dan Transformasi Geometri 2D.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Ringkasan -->
+            <div class="dashboard-summary">
+
+                <div class="summary-card">
+                    <span class="summary-label">Total Modul</span>
+                    <h2>7</h2>
+                    <p>Materi pembelajaran</p>
+                </div>
+
+                <div class="summary-card">
+                    <span class="summary-label">Simulator 2D</span>
+                    <h2>Aktif</h2>
+                    <p>Transformasi geometri</p>
+                </div>
+
+                <div class="summary-card">
+                    <span class="summary-label">Operasi Matriks</span>
+                    <h2>4</h2>
+                    <p>Jenis operasi dasar</p>
+                </div>
+
+            </div>
+
+            <!-- Daftar Modul -->
+            <div class="dashboard-modules">
+
+                <h2>Modul Pembelajaran</h2>
+
+                <div class="dashboard-grid">
+
+                    <a href="#simulator-2d" class="dashboard-card">
+                        <h3>Simulator 2D</h3>
+                        <p>Visualisasi transformasi geometri menggunakan matriks.</p>
+                        <span>Pelajari Modul →</span>
+                    </a>
+
+                    <a href="#operasi-matriks" class="dashboard-card">
+                        <h3>Operasi Matriks</h3>
+                        <p>Penjumlahan, perkalian skalar, transpose, dan perkalian matriks.</p>
+                        <span>Pelajari Modul →</span>
+                    </a>
+
+                    <a href="#determinan-obe" class="dashboard-card">
+                        <h3>Determinan & OBE</h3>
+                        <p>Perhitungan determinan dan operasi baris elementer.</p>
+                        <span>Pelajari Modul →</span>
+                    </a>
+
+                    <a href="#spl" class="dashboard-card">
+                        <h3>Sistem Persamaan Linier</h3>
+                        <p>Penyelesaian SPL menggunakan eliminasi Gauss.</p>
+                        <span>Pelajari Modul →</span>
+                    </a>
+
+                    <a href="#ruang-vektor" class="dashboard-card">
+                        <h3>Ruang Vektor</h3>
+                        <p>Basis, kombinasi linier, span, dan kebebasan linier.</p>
+                        <span>Pelajari Modul →</span>
+                    </a>
+
+                    <a href="#nilai-vektor-eigen" class="dashboard-card">
+                        <h3>Nilai & Vektor Eigen</h3>
+                        <p>Perhitungan eigenvalue dan eigenvector.</p>
+                        <span>Pelajari Modul →</span>
+                    </a>
+
+                </div>
+            </div>
+
         </section>
 
         <!-- Area simulator -->
@@ -253,18 +329,138 @@
         </div>
 
         </section>
-        
+
         <!-- Modul Operasi Matriks -->
+
         <section class="module-section" id="operasi-matriks">
+
             <h2>Operasi Matriks</h2>
+
             <p>
-                Pelajari dan lakukan perhitungan operasi dasar matriks
-                secara interaktif.
+                Gunakan kalkulator berikut untuk melakukan operasi
+                penjumlahan, perkalian skalar, transpose, dan
+                perkalian matriks.
             </p>
-            <div class="module-placeholder">
-                Modul Operasi Matriks akan dikembangkan di sini.
+
+            <div class="matrix-tool">
+
+                <!-- Pilihan Operasi -->
+                <div class="matrix-operation-setting">
+
+                    <label for="matrixOperation">
+                        Pilih Operasi Matriks
+                    </label>
+
+                    <select id="matrixOperation">
+                        <option value="addition">Penjumlahan Matriks</option>
+                        <option value="scalar">Perkalian Skalar</option>
+                        <option value="transpose">Transpose Matriks</option>
+                        <option value="multiplication">Perkalian Matriks</option>
+                    </select>
+
+                </div>
+
+
+                <!-- Pengaturan Ukuran Matriks -->
+                <div class="matrix-dimensions">
+
+                    <div class="dimension-group">
+
+                        <h3>Ukuran Matriks A</h3>
+
+                        <label for="matrixARows">Jumlah Baris</label>
+                        <input type="number" id="matrixARows"
+                            min="1" max="5" value="2">
+
+                        <label for="matrixACols">Jumlah Kolom</label>
+                        <input type="number" id="matrixACols"
+                            min="1" max="5" value="2">
+
+                    </div>
+
+
+                    <div class="dimension-group" id="matrixBConfig">
+
+                        <h3>Ukuran Matriks B</h3>
+
+                        <label for="matrixBRows">Jumlah Baris</label>
+                        <input type="number" id="matrixBRows"
+                            min="1" max="5" value="2">
+
+                        <label for="matrixBCols">Jumlah Kolom</label>
+                        <input type="number" id="matrixBCols"
+                            min="1" max="5" value="2">
+
+                    </div>
+
+
+                    <div class="dimension-group" id="scalarConfig" hidden>
+
+                        <h3>Nilai Skalar</h3>
+
+                        <label for="matrixScalar">Masukkan Skalar</label>
+                        <input type="number" id="matrixScalar"
+                            value="2" step="any">
+
+                    </div>
+
+                </div>
+
+
+                <!-- Tombol Membuat Matriks -->
+                <button type="button" id="generateMatrices">
+                    Buat Matriks
+                </button>
+
+
+                <!-- Input Matriks -->
+                <div class="matrix-input-area">
+
+                    <div class="matrix-input-card">
+
+                        <h3>Matriks A</h3>
+
+                        <div id="matrixAInputs"
+                            class="matrix-input-grid">
+                        </div>
+
+                    </div>
+
+
+                    <div class="matrix-input-card" id="matrixBSection">
+
+                        <h3>Matriks B</h3>
+
+                        <div id="matrixBInputs"
+                            class="matrix-input-grid">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Tombol Operasi -->
+                <button type="button" id="calculateMatrix">
+                    Hitung Operasi Matriks
+                </button>
+
+
+                <!-- Hasil Perhitungan -->
+                <div class="matrix-result-section">
+
+                    <h3>Hasil Perhitungan</h3>
+
+                    <div id="matrixResult">
+                        Hasil operasi matriks akan ditampilkan di sini.
+                    </div>
+
+                </div>
+
             </div>
+
         </section>
+
 
 
         <!-- Modul Determinan dan OBE -->
