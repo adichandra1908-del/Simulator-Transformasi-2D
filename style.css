@@ -1250,3 +1250,356 @@ html {
         padding: 12px;
     }
 }
+
+
+
+/* ================================= */
+/* MODUL SISTEM PERSAMAAN LINIER */
+/* ================================= */
+
+#spl .matrix-tool {
+    margin-top: 25px;
+}
+
+#splMatrixInputs,
+#splConstantInputs {
+    display: grid;
+    gap: 9px;
+    width: max-content;
+    max-width: 100%;
+    margin: 15px 0 20px;
+}
+
+#splMatrixInputs input,
+#splConstantInputs input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 6px;
+    text-align: center;
+    font-size: 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+}
+
+#generateSPL,
+#calculateSPL {
+    padding: 11px 18px;
+    margin: 5px 5px 15px 0;
+    border: none;
+    border-radius: 7px;
+    background-color: #3979D6;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#generateSPL:hover,
+#calculateSPL:hover {
+    background-color: #245DAF;
+}
+
+/* Matriks augmented */
+
+.spl-matrix-grid {
+    display: grid;
+    width: max-content;
+    gap: 7px;
+    margin: 15px 0;
+}
+
+.spl-matrix-grid span {
+    min-width: 48px;
+    padding: 9px 7px;
+    text-align: center;
+    background-color: #EFF6FF;
+    border-radius: 5px;
+    color: #245DAF;
+    font-weight: 600;
+}
+
+.spl-matrix-grid .spl-aug-divider {
+    border-right: 3px solid #94A3B8;
+    border-radius: 0;
+    margin-right: 5px;
+}
+
+/* Hasil SPL */
+
+#splAugmented,
+#splResult,
+#splSteps {
+    padding: 16px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 8px;
+    overflow-x: auto;
+    color: #475569;
+    line-height: 1.7;
+}
+
+/* Kartu langkah penyelesaian */
+
+.spl-step-card {
+    padding: 16px;
+    margin-bottom: 13px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.spl-step-card h4 {
+    margin-bottom: 8px;
+    color: #263449;
+    font-size: 14px;
+}
+
+.spl-step-card p {
+    margin-bottom: 12px;
+    color: #64748B;
+    font-size: 13px;
+}
+
+/* Status solusi */
+
+.spl-solution-status {
+    padding: 15px;
+    margin-bottom: 15px;
+    background-color: #EFF6FF;
+    border-radius: 8px;
+    color: #245DAF;
+    font-weight: 700;
+}
+
+.spl-solution-variable {
+    padding: 12px;
+    margin-top: 8px;
+    background-color: #F8FAFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 14px;
+}
+
+.spl-explanation {
+    margin-top: 12px;
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+    #generateSPL,
+    #calculateSPL {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    .spl-step-card {
+        padding: 12px;
+    }
+}
+
+
+
+/* ================================= */
+/* MODUL RUANG VEKTOR */
+/* ================================= */
+
+.vector-info-card {
+    padding: 18px;
+    margin: 15px 0 25px;
+    background-color: #F8FAFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 9px;
+}
+
+.vector-info-card p {
+    color: #64748B;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.vector-formula {
+    display: inline-block;
+    padding: 12px 18px;
+    margin: 8px 8px 8px 0;
+    background-color: #FFFFFF;
+    border: 1px solid #DCE5F1;
+    border-radius: 7px;
+    color: #245DAF;
+    font-weight: 700;
+    font-family: monospace;
+}
+
+.vector-note {
+    margin-top: 12px;
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Input vektor */
+
+.vector-input-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 18px 0 25px;
+}
+
+.vector-input-card {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 200px;
+    padding: 18px;
+    background-color: #F8FAFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 9px;
+}
+
+.vector-input-card h4 {
+    margin-bottom: 5px;
+    color: #263449;
+}
+
+.vector-input-card label {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.vector-input-card input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+    font-size: 14px;
+}
+
+/* Koefisien kombinasi linier */
+
+.vector-coefficient-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 15px 0 20px;
+}
+
+.vector-coefficient-area .dimension-group {
+    min-width: 160px;
+}
+
+/* Tombol analisis */
+
+#calculateVector {
+    width: 100%;
+    padding: 12px 18px;
+    margin: 10px 0 25px;
+    border: none;
+    border-radius: 7px;
+    background-color: #3979D6;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#calculateVector:hover {
+    background-color: #245DAF;
+}
+
+/* Grafik vektor */
+
+.vector-canvas-container {
+    width: 100%;
+    height: 420px;
+    margin: 15px 0;
+    overflow: hidden;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 9px;
+}
+
+#vectorCanvas {
+    display: block;
+    width: 100%;
+    height: 420px;
+}
+
+/* Hasil analisis vektor */
+
+#vectorCombinationResult,
+#vectorSpanResult,
+#vectorIndependenceResult {
+    padding: 16px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 8px;
+    color: #475569;
+    line-height: 1.8;
+    overflow-x: auto;
+}
+
+.vector-result-item {
+    padding: 12px;
+    margin-top: 9px;
+    background-color: #F8FAFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.vector-result-status {
+    padding: 13px;
+    margin-bottom: 12px;
+    border-radius: 7px;
+    font-weight: 700;
+}
+
+.vector-status-success {
+    background-color: #DCFCE7;
+    color: #166534;
+}
+
+.vector-status-warning {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.vector-result-note {
+    margin-top: 12px;
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Responsif */
+
+@media (max-width: 768px) {
+    .vector-input-area,
+    .vector-coefficient-area {
+        flex-direction: column;
+    }
+
+    .vector-input-card {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .vector-canvas-container,
+    #vectorCanvas {
+        height: 350px;
+    }
+
+    .vector-formula {
+        display: block;
+        width: fit-content;
+    }
+}

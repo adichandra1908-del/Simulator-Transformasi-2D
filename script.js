@@ -2124,3 +2124,1440 @@ document.getElementById("calculateOBE")
 // ====================================
 
 buatInputOBE();
+
+
+
+// ====================================
+// MODUL SISTEM PERSAMAAN LINIER (SPL)
+// METODE GAUSS-JORDAN
+// ====================================
+
+const splRowsInput = document.getElementById("splEquations");
+const splVariablesInput = document.getElementById("splVariables");
+
+const splMatrixInputs = document.getElementById("splMatrixInputs");
+const splConstantInputs = document.getElementById("splConstantInputs");
+
+const splAugmented = document.getElementById("splAugmented");
+const splResult = document.getElementById("splResult");
+const splSteps = document.getElementById("splSteps");
+
+const SPL_EPSILON = 1e-10;
+
+
+// ====================================
+// 1. MEMBUAT INPUT SPL
+// ====================================
+
+function buatInputSPL() {
+
+    const jumlahPersamaan = Number(splRowsInput.value);
+    const jumlahVariabel = Number(splVariablesInput.value);
+
+    if (
+        !Number.isInteger(jumlahPersamaan) ||
+        !Number.isInteger(jumlahVariabel) ||
+        jumlahPersamaan < 1 ||
+        jumlahPersamaan > 5 ||
+        jumlahVariabel < 1 ||
+        jumlahVariabel > 5
+    ) {
+        alert("Jumlah persamaan dan variabel harus 1 sampai 5.");
+        return;
+    }
+
+    splMatrixInputs.innerHTML = "";
+    splConstantInputs.innerHTML = "";
+
+    splMatrixInputs.style.gridTemplateColumns =
+        `repeat(${jumlahVariabel}, minmax(65px, 85px))`;
+
+    splConstantInputs.style.gridTemplateColumns =
+        "minmax(65px, 85px)";
+
+    // Membuat input koefisien A
+    for (let i = 0; i < jumlahPersamaan; i++) {
+
+        for (let j = 0; j < jumlahVariabel; j++) {
+
+            const input = document.createElement("input");
+
+            input.type = "number";
+            input.step = "any";
+            input.value = "0";
+            input.id = `spl_a_${i}_${j}`;
+
+            input.setAttribute(
+                "aria-label",
+                `Koefisien persamaan ${i + 1}, variabel ${j + 1}`
+            );
+
+            splMatrixInputs.appendChild(input);
+        }
+    }
+
+    // Membuat input konstanta b
+    for (let i = 0; i < jumlahPersamaan; i++) {
+
+        const input = document.createElement("input");
+
+        input.type = "number";
+        input.step = "any";
+        input.value = "0";
+        input.id = `spl_b_${i}`;
+
+        input.setAttribute(
+            "aria-label",
+            `Konstanta persamaan ${i + 1}`
+        );
+
+        splConstantInputs.appendChild(input);
+    }
+
+    splAugmented.textContent =
+        "Matriks augmented akan ditampilkan setelah SPL dihitung.";
+
+    splResult.textContent =
+        "Hasil penyelesaian akan ditampilkan di sini.";
+
+    splSteps.textContent =
+        "Langkah-langkah eliminasi akan ditampilkan di sini.";
+}
+
+
+// ====================================
+// 2. MEMBACA INPUT SPL
+// ====================================
+
+function bacaInputSPL() {
+
+    const jumlahPersamaan = Number(splRowsInput.value);
+    const jumlahVariabel = Number(splVariablesInput.value);
+
+    const A = [];
+    const b = [];
+
+    for (let i = 0; i < jumlahPersamaan; i++) {
+
+        const baris = [];
+
+        for (let j = 0; j < jumlahVariabel; j++) {
+
+            const input = document.getElementById(`spl_a_${i}_${j}`);
+
+            if (!input || input.value.trim() === "") {
+                throw new Error(
+                    `Koefisien persamaan ${i + 1} belum diisi lengkap.`
+                );
+            }
+
+            const nilai = Number(input.value);
+
+            if (!Number.isFinite(nilai)) {
+                throw new Error("Koefisien harus berupa angka yang valid.");
+            }
+
+            baris.push(nilai);
+        }
+
+        const inputKonstanta =
+            document.getElementById(`spl_b_${i}`);
+
+        if (
+            !inputKonstanta ||
+            inputKonstanta.value.trim() === ""
+        ) {
+            throw new Error(
+                `Konstanta persamaan ${i + 1} belum diisi.`
+            );
+        }
+
+        const nilaiKonstanta = Number(inputKonstanta.value);
+
+        if (!Number.isFinite(nilaiKonstanta)) {
+            throw new Error("Konstanta harus berupa angka yang valid.");
+        }
+
+        A.push(baris);
+        b.push(nilaiKonstanta);
+    }
+
+    return { A, b };
+}
+
+
+// ====================================
+// 3. MEMBENTUK MATRIKS AUGMENTED
+// ====================================
+
+function bentukMatriksAugmentedSPL(A, b) {
+
+    return A.map(function (baris, indeks) {
+
+        return [...baris, b[indeks]];
+
+    });
+}
+
+
+// ====================================
+// 4. FORMAT ANGKA SPL
+// ====================================
+
+function formatAngkaSPL(nilai) {
+
+    if (Math.abs(nilai) < SPL_EPSILON) {
+        return "0";
+    }
+
+    const hasil = Number(nilai.toFixed(6));
+
+    return String(hasil);
+}
+
+
+// ====================================
+// 5. MENYIMPAN LANGKAH SPL
+// ====================================
+
+function simpanLangkahSPL(daftar, keterangan, matriks) {
+
+    daftar.push({
+
+        keterangan: keterangan,
+
+        matriks: matriks.map(function (baris) {
+            return [...baris];
+        })
+
+    });
+}
+
+
+// ====================================
+// 6. ALGORITMA GAUSS-JORDAN SPL
+// ====================================
+
+function hitungGaussJordanSPL(A, b) {
+
+    const matriks = bentukMatriksAugmentedSPL(A, b);
+
+    const jumlahBaris = matriks.length;
+    const jumlahVariabel = A[0].length;
+
+    let barisPivot = 0;
+
+    const kolomPivot = [];
+    const daftarLangkah = [];
+
+    simpanLangkahSPL(
+        daftarLangkah,
+        "Membentuk matriks augmented [A | b].",
+        matriks
+    );
+
+
+    // Memproses setiap kolom variabel
+    for (
+        let kolom = 0;
+        kolom < jumlahVariabel && barisPivot < jumlahBaris;
+        kolom++
+    ) {
+
+        // Mencari pivot terbaik
+        let barisTerbaik = barisPivot;
+
+        for (let i = barisPivot + 1; i < jumlahBaris; i++) {
+
+            if (
+                Math.abs(matriks[i][kolom]) >
+                Math.abs(matriks[barisTerbaik][kolom])
+            ) {
+                barisTerbaik = i;
+            }
+        }
+
+        // Lewati kolom jika tidak memiliki pivot
+        if (
+            Math.abs(matriks[barisTerbaik][kolom]) <
+            SPL_EPSILON
+        ) {
+            continue;
+        }
+
+
+        // A. PERTUKARAN BARIS
+        if (barisTerbaik !== barisPivot) {
+
+            const sementara = matriks[barisPivot];
+
+            matriks[barisPivot] = matriks[barisTerbaik];
+
+            matriks[barisTerbaik] = sementara;
+
+            simpanLangkahSPL(
+                daftarLangkah,
+                `Tukar R${barisPivot + 1} dengan R${barisTerbaik + 1}.`,
+                matriks
+            );
+        }
+
+
+        // B. NORMALISASI PIVOT
+        const nilaiPivot = matriks[barisPivot][kolom];
+
+        if (Math.abs(nilaiPivot - 1) >= SPL_EPSILON) {
+
+            for (let j = 0; j <= jumlahVariabel; j++) {
+
+                matriks[barisPivot][j] /= nilaiPivot;
+
+                if (
+                    Math.abs(matriks[barisPivot][j]) <
+                    SPL_EPSILON
+                ) {
+                    matriks[barisPivot][j] = 0;
+                }
+            }
+
+            simpanLangkahSPL(
+                daftarLangkah,
+                `R${barisPivot + 1} → R${barisPivot + 1} / ${formatAngkaSPL(nilaiPivot)}.`,
+                matriks
+            );
+        }
+
+
+        // C. ELIMINASI BARIS LAIN
+        for (let i = 0; i < jumlahBaris; i++) {
+
+            if (i === barisPivot) {
+                continue;
+            }
+
+            const faktor = matriks[i][kolom];
+
+            if (Math.abs(faktor) < SPL_EPSILON) {
+                matriks[i][kolom] = 0;
+                continue;
+            }
+
+            for (let j = 0; j <= jumlahVariabel; j++) {
+
+                matriks[i][j] -=
+                    faktor * matriks[barisPivot][j];
+
+                if (
+                    Math.abs(matriks[i][j]) <
+                    SPL_EPSILON
+                ) {
+                    matriks[i][j] = 0;
+                }
+            }
+
+            simpanLangkahSPL(
+                daftarLangkah,
+                `R${i + 1} → R${i + 1} - (${formatAngkaSPL(faktor)})R${barisPivot + 1}.`,
+                matriks
+            );
+        }
+
+        kolomPivot.push(kolom);
+
+        barisPivot++;
+    }
+
+
+    // Membersihkan angka yang sangat kecil
+    for (let i = 0; i < jumlahBaris; i++) {
+
+        for (let j = 0; j <= jumlahVariabel; j++) {
+
+            if (Math.abs(matriks[i][j]) < SPL_EPSILON) {
+                matriks[i][j] = 0;
+            }
+        }
+    }
+
+
+    // Menghitung rank A dan rank augmented
+    const rankA = kolomPivot.length;
+
+    let tidakKonsisten = false;
+
+    for (let i = 0; i < jumlahBaris; i++) {
+
+        let semuaKoefisienNol = true;
+
+        for (let j = 0; j < jumlahVariabel; j++) {
+
+            if (Math.abs(matriks[i][j]) >= SPL_EPSILON) {
+                semuaKoefisienNol = false;
+                break;
+            }
+        }
+
+        if (
+            semuaKoefisienNol &&
+            Math.abs(matriks[i][jumlahVariabel]) >= SPL_EPSILON
+        ) {
+            tidakKonsisten = true;
+        }
+    }
+
+    const rankAugmented = rankA + (tidakKonsisten ? 1 : 0);
+
+
+    return {
+
+        matriks: matriks,
+
+        rankA: rankA,
+
+        rankAugmented: rankAugmented,
+
+        kolomPivot: kolomPivot,
+
+        langkah: daftarLangkah,
+
+        tidakKonsisten: tidakKonsisten,
+
+        jumlahVariabel: jumlahVariabel
+    };
+}
+
+
+// ====================================
+// 7. MENAMPILKAN MATRIKS AUGMENTED
+// ====================================
+
+function tampilkanMatriksAugmentedSPL(matriks, container) {
+
+    container.innerHTML = "";
+
+    const jumlahKolom = matriks[0].length;
+    const jumlahKoefisien = jumlahKolom - 1;
+
+    const grid = document.createElement("div");
+
+    grid.className = "spl-matrix-grid";
+
+    grid.style.gridTemplateColumns =
+        `repeat(${jumlahKolom}, minmax(48px, auto))`;
+
+    for (let i = 0; i < matriks.length; i++) {
+
+        for (let j = 0; j < jumlahKolom; j++) {
+
+            const elemen = document.createElement("span");
+
+            elemen.textContent =
+                formatAngkaSPL(matriks[i][j]);
+
+            if (j === jumlahKoefisien - 1) {
+                elemen.classList.add("spl-aug-divider");
+            }
+
+            grid.appendChild(elemen);
+        }
+    }
+
+    container.appendChild(grid);
+}
+
+
+// ====================================
+// 8. MEMBUAT EKSPRESI SOLUSI PARAMETRIK
+// ====================================
+
+function buatEkspresiSPL(konstanta, suku) {
+
+    const bagian = [];
+
+    if (Math.abs(konstanta) >= SPL_EPSILON) {
+        bagian.push(formatAngkaSPL(konstanta));
+    }
+
+    for (const item of suku) {
+
+        // x_pivot = konstanta - koefisien * parameter
+        const koefisien = -item.koefisien;
+
+        if (Math.abs(koefisien) < SPL_EPSILON) {
+            continue;
+        }
+
+        const negatif = koefisien < 0;
+
+        const nilaiAbsolut = Math.abs(koefisien);
+
+        let teks = "";
+
+        if (Math.abs(nilaiAbsolut - 1) < SPL_EPSILON) {
+            teks = item.parameter;
+        } else {
+            teks =
+                `${formatAngkaSPL(nilaiAbsolut)}${item.parameter}`;
+        }
+
+        if (bagian.length === 0) {
+
+            bagian.push(negatif ? `-${teks}` : teks);
+
+        } else {
+
+            bagian.push(
+                negatif ? ` - ${teks}` : ` + ${teks}`
+            );
+        }
+    }
+
+    return bagian.length > 0 ? bagian.join("") : "0";
+}
+
+
+// ====================================
+// 9. MENAMPILKAN JENIS SOLUSI
+// ====================================
+
+function tampilkanHasilSPL(data) {
+
+    splResult.innerHTML = "";
+
+    const status = document.createElement("div");
+
+    status.className = "spl-solution-status";
+
+    const informasiRank = document.createElement("p");
+
+    informasiRank.className = "spl-explanation";
+
+    informasiRank.textContent =
+        `Rank(A) = ${data.rankA} | ` +
+        `Rank([A|b]) = ${data.rankAugmented}`;
+
+    splResult.appendChild(informasiRank);
+
+
+    // KASUS 1: TIDAK ADA SOLUSI
+    if (data.tidakKonsisten) {
+
+        status.textContent = "SPL TIDAK MEMILIKI SOLUSI";
+
+        status.style.backgroundColor = "#FEE2E2";
+        status.style.color = "#B91C1C";
+
+        const penjelasan = document.createElement("p");
+
+        penjelasan.className = "spl-explanation";
+
+        penjelasan.textContent =
+            "Rank(A) tidak sama dengan Rank([A|b]). " +
+            "Sistem persamaan tidak konsisten sehingga tidak memiliki solusi.";
+
+        splResult.appendChild(status);
+        splResult.appendChild(penjelasan);
+
+        return;
+    }
+
+
+    // Menentukan variabel bebas
+    const kolomBebas = [];
+
+    for (let j = 0; j < data.jumlahVariabel; j++) {
+
+        if (!data.kolomPivot.includes(j)) {
+            kolomBebas.push(j);
+        }
+    }
+
+
+    // KASUS 2: SOLUSI TUNGGAL
+    if (data.rankA === data.jumlahVariabel) {
+
+        status.textContent = "SPL MEMILIKI SOLUSI TUNGGAL";
+
+        status.style.backgroundColor = "#DCFCE7";
+        status.style.color = "#166534";
+
+        splResult.appendChild(status);
+
+        data.kolomPivot.forEach(function (kolom, indeksBaris) {
+
+            const nilai =
+                data.matriks[indeksBaris][data.jumlahVariabel];
+
+            const variabel = document.createElement("div");
+
+            variabel.className = "spl-solution-variable";
+
+            variabel.textContent =
+                `x${kolom + 1} = ${formatAngkaSPL(nilai)}`;
+
+            splResult.appendChild(variabel);
+        });
+
+        return;
+    }
+
+
+    // KASUS 3: SOLUSI TAK HINGGA
+    status.textContent = "SPL MEMILIKI TAK HINGGA BANYAK SOLUSI";
+
+    status.style.backgroundColor = "#FEF3C7";
+    status.style.color = "#92400E";
+
+    splResult.appendChild(status);
+
+
+    // Menentukan parameter untuk variabel bebas
+    const namaParameter = {};
+
+    kolomBebas.forEach(function (kolom, indeks) {
+
+        namaParameter[kolom] = `t${indeks + 1}`;
+    });
+
+
+    // Menampilkan setiap variabel
+    for (let kolom = 0; kolom < data.jumlahVariabel; kolom++) {
+
+        const posisiPivot = data.kolomPivot.indexOf(kolom);
+
+        let ekspresi = "";
+
+        if (posisiPivot === -1) {
+
+            // Variabel bebas
+            ekspresi = namaParameter[kolom];
+
+        } else {
+
+            const konstanta =
+                data.matriks[posisiPivot][data.jumlahVariabel];
+
+            const suku = kolomBebas.map(function (kolomBebasItem) {
+
+                return {
+
+                    koefisien:
+                        data.matriks[posisiPivot][kolomBebasItem],
+
+                    parameter:
+                        namaParameter[kolomBebasItem]
+                };
+            });
+
+            ekspresi = buatEkspresiSPL(konstanta, suku);
+        }
+
+        const variabel = document.createElement("div");
+
+        variabel.className = "spl-solution-variable";
+
+        variabel.textContent =
+            `x${kolom + 1} = ${ekspresi}`;
+
+        splResult.appendChild(variabel);
+    }
+
+    const penjelasan = document.createElement("p");
+
+    penjelasan.className = "spl-explanation";
+
+    penjelasan.textContent =
+        "Variabel bebas dapat memiliki nilai sembarang. " +
+        "Variabel lainnya bergantung pada parameter tersebut.";
+
+    splResult.appendChild(penjelasan);
+}
+
+
+// ====================================
+// 10. MENAMPILKAN LANGKAH SPL
+// ====================================
+
+function tampilkanLangkahSPL(daftarLangkah) {
+
+    splSteps.innerHTML = "";
+
+    daftarLangkah.forEach(function (langkah, indeks) {
+
+        const kartu = document.createElement("div");
+
+        kartu.className = "spl-step-card";
+
+        const judul = document.createElement("h4");
+
+        judul.textContent =
+            indeks === 0
+                ? "Matriks Awal"
+                : `Langkah ${indeks}`;
+
+        const keterangan = document.createElement("p");
+
+        keterangan.textContent = langkah.keterangan;
+
+        kartu.appendChild(judul);
+        kartu.appendChild(keterangan);
+
+        const tempatMatriks = document.createElement("div");
+
+        tampilkanMatriksAugmentedSPL(
+            langkah.matriks,
+            tempatMatriks
+        );
+
+        kartu.appendChild(tempatMatriks);
+
+        splSteps.appendChild(kartu);
+    });
+}
+
+
+// ====================================
+// 11. MENJALANKAN PENYELESAIAN SPL
+// ====================================
+
+function jalankanSPL() {
+
+    try {
+
+        const input = bacaInputSPL();
+
+        const augmented = bentukMatriksAugmentedSPL(
+            input.A,
+            input.b
+        );
+
+        const hasil = hitungGaussJordanSPL(
+            input.A,
+            input.b
+        );
+
+        // Menampilkan matriks augmented awal
+        tampilkanMatriksAugmentedSPL(
+            augmented,
+            splAugmented
+        );
+
+        // Menampilkan hasil solusi
+        tampilkanHasilSPL(hasil);
+
+        // Menampilkan proses eliminasi
+        tampilkanLangkahSPL(hasil.langkah);
+
+    } catch (error) {
+
+        splResult.textContent = error.message;
+
+        splResult.style.color = "#DC2626";
+    }
+}
+
+
+// ====================================
+// 12. EVENT LISTENER SPL
+// ====================================
+
+document.getElementById("generateSPL")
+    .addEventListener("click", function () {
+
+        buatInputSPL();
+    });
+
+
+document.getElementById("calculateSPL")
+    .addEventListener("click", function () {
+
+        jalankanSPL();
+    });
+
+
+// ====================================
+// 13. INISIALISASI SPL
+// ====================================
+
+buatInputSPL();
+
+
+
+// ====================================
+// MODUL RUANG VEKTOR (R2)
+// ====================================
+
+// Mengambil elemen HTML
+const vektorCanvas = document.getElementById("vectorCanvas");
+const vektorCtx = vektorCanvas.getContext("2d");
+
+const hasilKombinasiVektor =
+    document.getElementById("vectorCombinationResult");
+
+const hasilSpanVektor =
+    document.getElementById("vectorSpanResult");
+
+const hasilKebebasanVektor =
+    document.getElementById("vectorIndependenceResult");
+
+const VEKTOR_EPSILON = 1e-10;
+
+let dataVektorTerakhir = null;
+
+
+// ====================================
+// 1. MEMBACA INPUT VEKTOR
+// ====================================
+
+function bacaInputVektor(id) {
+
+    const input = document.getElementById(id);
+
+    if (!input || input.value.trim() === "") {
+        throw new Error(`Input ${id} belum diisi.`);
+    }
+
+    const nilai = Number(input.value);
+
+    if (!Number.isFinite(nilai)) {
+        throw new Error(`Input ${id} harus berupa angka yang valid.`);
+    }
+
+    return nilai;
+}
+
+
+// ====================================
+// 2. FORMAT ANGKA VEKTOR
+// ====================================
+
+function formatAngkaVektor(nilai) {
+
+    if (Math.abs(nilai) < VEKTOR_EPSILON) {
+        return "0";
+    }
+
+    return String(Number(nilai.toFixed(6)));
+}
+
+
+// ====================================
+// 3. MENGHITUNG KOMBINASI LINIER
+// w = αu + βv
+// ====================================
+
+function hitungKombinasiVektor(u, v, alpha, beta) {
+
+    const w1 = alpha * u[0] + beta * v[0];
+    const w2 = alpha * u[1] + beta * v[1];
+
+    return [w1, w2];
+}
+
+
+// ====================================
+// 4. MENGANALISIS DETERMINAN DAN SPAN
+// ====================================
+
+function analisisRuangVektor(u, v) {
+
+    const determinan =
+        u[0] * v[1] - u[1] * v[0];
+
+    const batas =
+        VEKTOR_EPSILON *
+        Math.max(
+            1,
+            Math.abs(u[0] * v[1]) +
+            Math.abs(u[1] * v[0])
+        );
+
+    const uNol =
+        Math.abs(u[0]) < VEKTOR_EPSILON &&
+        Math.abs(u[1]) < VEKTOR_EPSILON;
+
+    const vNol =
+        Math.abs(v[0]) < VEKTOR_EPSILON &&
+        Math.abs(v[1]) < VEKTOR_EPSILON;
+
+    const bebasLinier = Math.abs(determinan) > batas;
+
+    let rank;
+    let span;
+    let vektorPembentuk = null;
+
+    if (bebasLinier) {
+
+        rank = 2;
+
+        span =
+            "Span kedua vektor adalah seluruh R².";
+
+    } else if (uNol && vNol) {
+
+        rank = 0;
+
+        span =
+            "Span kedua vektor hanya berisi vektor nol {0}.";
+
+    } else {
+
+        rank = 1;
+
+        vektorPembentuk = uNol ? v : u;
+
+        span =
+            `Span kedua vektor membentuk sebuah garis melalui titik asal.`;
+
+    }
+
+    return {
+        determinan,
+        bebasLinier,
+        rank,
+        span,
+        vektorPembentuk
+    };
+}
+
+
+// ====================================
+// 5. MEMBANTU MENAMPILKAN HASIL
+// ====================================
+
+function tampilkanDaftarHasilVektor(
+    container,
+    statusText,
+    statusClass,
+    daftarKeterangan
+) {
+
+    container.innerHTML = "";
+
+    const status = document.createElement("div");
+
+    status.className =
+        `vector-result-status ${statusClass}`;
+
+    status.textContent = statusText;
+
+    container.appendChild(status);
+
+    daftarKeterangan.forEach(function (keterangan) {
+
+        const item = document.createElement("div");
+
+        item.className = "vector-result-item";
+
+        item.textContent = keterangan;
+
+        container.appendChild(item);
+    });
+}
+
+
+// ====================================
+// 6. MENAMPILKAN HASIL KOMBINASI LINIER
+// ====================================
+
+function tampilkanKombinasiVektor(u, v, w, alpha, beta) {
+
+    hasilKombinasiVektor.innerHTML = "";
+
+    const daftar = [
+        `u = (${formatAngkaVektor(u[0])}, ${formatAngkaVektor(u[1])})`,
+        `v = (${formatAngkaVektor(v[0])}, ${formatAngkaVektor(v[1])})`,
+        `α = ${formatAngkaVektor(alpha)}, β = ${formatAngkaVektor(beta)}`,
+        `w = αu + βv`,
+        `w = (${formatAngkaVektor(w[0])}, ${formatAngkaVektor(w[1])})`
+    ];
+
+    daftar.forEach(function (teks) {
+
+        const item = document.createElement("div");
+
+        item.className = "vector-result-item";
+
+        item.textContent = teks;
+
+        hasilKombinasiVektor.appendChild(item);
+    });
+}
+
+
+// ====================================
+// 7. ANALISIS SPAN
+// ====================================
+
+function tampilkanSpanVektor(analisis) {
+
+    const daftar = [
+        `Dimensi span = ${analisis.rank}`,
+        analisis.span
+    ];
+
+    if (analisis.rank === 2) {
+
+        daftar.push(
+            "Kedua vektor dapat membentuk setiap vektor pada R²."
+        );
+
+    } else if (analisis.rank === 1) {
+
+        const u = analisis.vektorPembentuk;
+
+        daftar.push(
+            `Vektor pembentuk garis = (${formatAngkaVektor(u[0])}, ${formatAngkaVektor(u[1])}).`
+        );
+
+    } else {
+
+        daftar.push(
+            "Tidak ada vektor nonnol yang membentuk span."
+        );
+    }
+
+    tampilkanDaftarHasilVektor(
+        hasilSpanVektor,
+        "Hasil Analisis Span",
+        analisis.rank === 0
+            ? "vector-status-warning"
+            : "vector-status-success",
+        daftar
+    );
+}
+
+
+// ====================================
+// 8. ANALISIS KEBEBASAN LINIER
+// ====================================
+
+function tampilkanKebebasanVektor(analisis) {
+
+    const bebas = analisis.bebasLinier;
+
+    const daftar = [
+
+        `Determinan matriks [u v] = ${formatAngkaVektor(analisis.determinan)}`,
+
+        bebas
+            ? "Determinan tidak sama dengan nol."
+            : "Determinan sama dengan nol.",
+
+        bebas
+            ? "Vektor u dan v saling bebas linier."
+            : "Vektor u dan v saling bergantung linier.",
+
+        bebas
+            ? "Kedua vektor membentuk basis R²."
+            : "Kedua vektor tidak membentuk basis R²."
+    ];
+
+    tampilkanDaftarHasilVektor(
+        hasilKebebasanVektor,
+        bebas
+            ? "VEKTOR BEBAS LINIER"
+            : "VEKTOR BERGANTUNG LINIER",
+        bebas
+            ? "vector-status-success"
+            : "vector-status-warning",
+        daftar
+    );
+}
+
+
+// ====================================
+// 9. MENGATUR UKURAN CANVAS
+// ====================================
+
+function aturUkuranCanvasVektor() {
+
+    const ukuran = vektorCanvas.getBoundingClientRect();
+
+    const dpr = window.devicePixelRatio || 1;
+
+    if (ukuran.width <= 0 || ukuran.height <= 0) {
+        return;
+    }
+
+    vektorCanvas.width =
+        Math.round(ukuran.width * dpr);
+
+    vektorCanvas.height =
+        Math.round(ukuran.height * dpr);
+
+    vektorCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (dataVektorTerakhir) {
+
+        gambarGrafikVektor(
+            dataVektorTerakhir.u,
+            dataVektorTerakhir.v,
+            dataVektorTerakhir.w,
+            dataVektorTerakhir.alpha,
+            dataVektorTerakhir.beta
+        );
+    }
+}
+
+
+// ====================================
+// 10. MENGGAMBAR GRID DAN SUMBU
+// ====================================
+
+function gambarGridVektor(context, lebar, tinggi, pusatX, pusatY, skala) {
+
+    const extent = Math.max(
+        1,
+        (lebar / 2 - 35) / skala,
+        (tinggi / 2 - 35) / skala
+    );
+
+    const langkah = Math.max(1, Math.ceil(extent / 8));
+
+    context.strokeStyle = "#E8EDF4";
+    context.lineWidth = 1;
+
+    // Garis vertikal
+    for (
+        let i = -Math.ceil(extent);
+        i <= Math.ceil(extent);
+        i += langkah
+    ) {
+
+        const x = pusatX + i * skala;
+
+        context.beginPath();
+        context.moveTo(x, 0);
+        context.lineTo(x, tinggi);
+        context.stroke();
+    }
+
+    // Garis horizontal
+    for (
+        let i = -Math.ceil(extent);
+        i <= Math.ceil(extent);
+        i += langkah
+    ) {
+
+        const y = pusatY - i * skala;
+
+        context.beginPath();
+        context.moveTo(0, y);
+        context.lineTo(lebar, y);
+        context.stroke();
+    }
+
+    // Sumbu X dan Y
+    context.strokeStyle = "#526174";
+    context.lineWidth = 2;
+
+    context.beginPath();
+    context.moveTo(0, pusatY);
+    context.lineTo(lebar, pusatY);
+    context.stroke();
+
+    context.beginPath();
+    context.moveTo(pusatX, 0);
+    context.lineTo(pusatX, tinggi);
+    context.stroke();
+
+    // Label sumbu
+    context.fillStyle = "#526174";
+    context.font = "13px Arial";
+
+    context.textAlign = "right";
+    context.fillText("X", lebar - 12, pusatY - 12);
+
+    context.textAlign = "left";
+    context.fillText("Y", pusatX + 12, 16);
+
+    context.fillText("0", pusatX + 6, pusatY + 16);
+}
+
+
+// ====================================
+// 11. MENGGAMBAR PANAH VEKTOR
+// ====================================
+
+
+function gambarPanahDariTitik(
+    context,
+    pusatX,
+    pusatY,
+    skala,
+    titikAwal,
+    vektor,
+    warna,
+    label,
+    garisPutus = false
+) {
+
+    // Posisi awal panah
+    const awalX = pusatX + titikAwal[0] * skala;
+    const awalY = pusatY - titikAwal[1] * skala;
+
+    // Posisi akhir panah
+    const akhirX = pusatX +
+        (titikAwal[0] + vektor[0]) * skala;
+
+    const akhirY = pusatY -
+        (titikAwal[1] + vektor[1]) * skala;
+
+    const deltaX = akhirX - awalX;
+    const deltaY = akhirY - awalY;
+
+    const panjang = Math.sqrt(
+        deltaX * deltaX + deltaY * deltaY
+    );
+
+    context.strokeStyle = warna;
+    context.fillStyle = warna;
+    context.lineWidth = garisPutus ? 2 : 3;
+
+    context.setLineDash(
+        garisPutus ? [6, 5] : []
+    );
+
+    // Menggambar garis panah
+    context.beginPath();
+    context.moveTo(awalX, awalY);
+    context.lineTo(akhirX, akhirY);
+    context.stroke();
+
+    context.setLineDash([]);
+
+    // Menggambar kepala panah
+    if (panjang > 1) {
+
+        const sudut = Math.atan2(deltaY, deltaX);
+        const ukuranPanah = 11;
+
+        context.beginPath();
+
+        context.moveTo(akhirX, akhirY);
+
+        context.lineTo(
+            akhirX - ukuranPanah *
+            Math.cos(sudut - Math.PI / 6),
+            akhirY - ukuranPanah *
+            Math.sin(sudut - Math.PI / 6)
+        );
+
+        context.lineTo(
+            akhirX - ukuranPanah *
+            Math.cos(sudut + Math.PI / 6),
+            akhirY - ukuranPanah *
+            Math.sin(sudut + Math.PI / 6)
+        );
+
+        context.closePath();
+        context.fill();
+    }
+
+    // Label panah
+    context.font = "bold 13px Arial";
+    context.textAlign = "left";
+
+    context.fillText(
+        label,
+        akhirX + 7,
+        akhirY - 7
+    );
+}
+
+
+
+// ====================================
+// 12. MENGGAMBAR GRAFIK VEKTOR
+// ====================================
+
+
+function gambarGrafikVektor(u, v, w, alpha, beta) {
+
+    const ukuran = vektorCanvas.getBoundingClientRect();
+
+    const lebar = ukuran.width;
+    const tinggi = ukuran.height;
+
+    if (lebar <= 0 || tinggi <= 0) {
+        return;
+    }
+
+    vektorCtx.clearRect(0, 0, lebar, tinggi);
+
+    const pusatX = lebar / 2;
+    const pusatY = tinggi / 2;
+
+    // Menghitung komponen alpha * u
+    const alphaU = [
+        alpha * u[0],
+        alpha * u[1]
+    ];
+
+    // Menghitung komponen beta * v
+    const betaV = [
+        beta * v[0],
+        beta * v[1]
+    ];
+
+    // Mengatur skala grafik
+    const nilaiTerbesar = Math.max(
+        1,
+        Math.abs(alphaU[0]),
+        Math.abs(alphaU[1]),
+        Math.abs(w[0]),
+        Math.abs(w[1])
+    );
+
+    const skala = Math.min(
+        (lebar / 2 - 45) / (nilaiTerbesar * 1.25),
+        (tinggi / 2 - 40) / (nilaiTerbesar * 1.25)
+    );
+
+    // Menggambar grid
+    gambarGridVektor(
+        vektorCtx,
+        lebar,
+        tinggi,
+        pusatX,
+        pusatY,
+        skala
+    );
+
+    // 1. Resultan w dari titik asal (garis putus-putus)
+    gambarPanahDariTitik(
+        vektorCtx,
+        pusatX,
+        pusatY,
+        skala,
+        [0, 0],
+        w,
+        "#E58A24",
+        "w",
+        true
+    );
+
+    // 2. Panah alpha*u dari titik asal
+    gambarPanahDariTitik(
+        vektorCtx,
+        pusatX,
+        pusatY,
+        skala,
+        [0, 0],
+        alphaU,
+        "#3979D6",
+        "αu"
+    );
+
+    // 3. Panah beta*v dari ujung alpha*u
+    gambarPanahDariTitik(
+        vektorCtx,
+        pusatX,
+        pusatY,
+        skala,
+        alphaU,
+        betaV,
+        "#16A34A",
+        "βv"
+    );
+}
+
+
+
+// ====================================
+// 13. MENJALANKAN ANALISIS VEKTOR
+// ====================================
+
+function jalankanAnalisisVektor() {
+
+    try {
+
+        // Membaca vektor u
+        const u = [
+            bacaInputVektor("vectorU1"),
+            bacaInputVektor("vectorU2")
+        ];
+
+        // Membaca vektor v
+        const v = [
+            bacaInputVektor("vectorV1"),
+            bacaInputVektor("vectorV2")
+        ];
+
+        // Membaca koefisien
+        const alpha = bacaInputVektor("vectorAlpha");
+        const beta = bacaInputVektor("vectorBeta");
+
+        // Menghitung kombinasi linier
+        const w = hitungKombinasiVektor(
+            u,
+            v,
+            alpha,
+            beta
+        );
+
+        // Menganalisis span dan kebebasan linier
+        const analisis = analisisRuangVektor(u, v);
+
+        // Menampilkan hasil perhitungan
+        tampilkanKombinasiVektor(
+            u,
+            v,
+            w,
+            alpha,
+            beta
+        );
+
+        tampilkanSpanVektor(analisis);
+
+        tampilkanKebebasanVektor(analisis);
+
+        // Menyimpan data untuk penggambaran ulang
+        dataVektorTerakhir = {
+            u: u,
+            v: v,
+            w: w,
+            alpha: alpha,
+            beta: beta
+        };
+
+        // Menggambar grafik
+        aturUkuranCanvasVektor();
+
+    } catch (error) {
+
+        hasilKombinasiVektor.textContent = error.message;
+        hasilSpanVektor.textContent = error.message;
+        hasilKebebasanVektor.textContent = error.message;
+
+    }
+}
+
+
+// ====================================
+// 14. EVENT LISTENER
+// ====================================
+
+document.getElementById("calculateVector")
+    .addEventListener("click", function () {
+
+        jalankanAnalisisVektor();
+    });
+
+
+// ====================================
+// 15. RESPONSIVE CANVAS
+// ====================================
+
+window.addEventListener(
+    "resize",
+    aturUkuranCanvasVektor
+);
+
+
+// ====================================
+// 16. INISIALISASI
+// ====================================
+
+jalankanAnalisisVektor();

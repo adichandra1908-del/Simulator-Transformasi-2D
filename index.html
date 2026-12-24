@@ -624,26 +624,317 @@
 
         <!-- Modul SPL -->
         <section class="module-section" id="spl">
-            <h2>Sistem Persamaan Linier</h2>
-            <p>
-                Selesaikan sistem persamaan linier menggunakan matriks.
-            </p>
-            <div class="module-placeholder">
-                Modul SPL akan dikembangkan di sini.
-            </div>
+            
+            <section class="module-section" id="spl">
+
+                <h2>Sistem Persamaan Linier</h2>
+
+                <p>
+                    Selesaikan sistem persamaan linier menggunakan
+                    metode eliminasi Gauss-Jordan.
+                </p>
+
+                <div class="matrix-tool">
+
+                    <h3>1. Pengaturan Sistem Persamaan</h3>
+
+                    <div class="matrix-dimensions">
+
+                        <div class="dimension-group">
+
+                            <label for="splEquations">
+                                Jumlah Persamaan
+                            </label>
+
+                            <input
+                                type="number"
+                                id="splEquations"
+                                min="1"
+                                max="5"
+                                value="2"
+                            >
+
+                            <label for="splVariables">
+                                Jumlah Variabel
+                            </label>
+
+                            <input
+                                type="number"
+                                id="splVariables"
+                                min="1"
+                                max="5"
+                                value="2"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <h3>2. Matriks Koefisien (A)</h3>
+
+                    <div class="matrix-input-card">
+
+                        <div
+                            id="splMatrixInputs"
+                            class="matrix-input-grid">
+                        </div>
+
+                    </div>
+
+                    <h3>3. Vektor Konstanta (b)</h3>
+
+                    <div class="matrix-input-card">
+
+                        <div
+                            id="splConstantInputs"
+                            class="matrix-input-grid">
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="generateSPL">
+                        Buat Sistem Persamaan
+                    </button>
+
+                    <button type="button" id="calculateSPL">
+                        Selesaikan SPL
+                    </button>
+
+                    <!-- Matriks Augmented -->
+                    <div class="matrix-result-section">
+
+                        <h3>4. Matriks Augmented [A | b]</h3>
+
+                        <div id="splAugmented">
+                            Matriks augmented akan ditampilkan di sini.
+                        </div>
+
+                    </div>
+
+                    <!-- Hasil SPL -->
+                    <div class="matrix-result-section">
+
+                        <h3>5. Hasil Penyelesaian</h3>
+
+                        <div id="splResult">
+                            Hasil penyelesaian SPL akan ditampilkan di sini.
+                        </div>
+
+                    </div>
+
+                    <!-- Langkah Penyelesaian -->
+                    <div class="matrix-result-section">
+
+                        <h3>6. Langkah-langkah Penyelesaian</h3>
+
+                        <div id="splSteps">
+                            Langkah eliminasi Gauss-Jordan akan ditampilkan di sini.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
         </section>
 
 
         <!-- Modul Ruang Vektor -->
+        
         <section class="module-section" id="ruang-vektor">
+
             <h2>Ruang Vektor</h2>
+
             <p>
-                Pelajari basis, kombinasi linier, span, dan kebebasan linier.
+                Pelajari basis, kombinasi linier, span, dan kebebasan
+                linier melalui perhitungan serta visualisasi vektor.
             </p>
-            <div class="module-placeholder">
-                Modul Ruang Vektor akan dikembangkan di sini.
+
+            <div class="matrix-tool">
+
+                <!-- BASIS STANDAR -->
+                <h3>1. Basis Standar R²</h3>
+
+                <div class="vector-info-card">
+
+                    <p>
+                        Basis standar pada R² terdiri dari dua vektor:
+                    </p>
+
+                    <div class="vector-formula">
+                        e₁ = (1, 0)
+                    </div>
+
+                    <div class="vector-formula">
+                        e₂ = (0, 1)
+                    </div>
+
+                    <p class="vector-note">
+                        Kedua vektor tersebut membentuk basis standar
+                        yang saling bebas linier dan membentang R².
+                    </p>
+
+                </div>
+
+
+                <!-- INPUT VEKTOR -->
+                <h3>2. Input Vektor</h3>
+
+                <div class="vector-input-area">
+
+                    <div class="vector-input-card">
+
+                        <h4>Vektor u</h4>
+
+                        <label for="vectorU1">Komponen X</label>
+
+                        <input
+                            type="number"
+                            id="vectorU1"
+                            value="1"
+                            step="any"
+                        >
+
+                        <label for="vectorU2">Komponen Y</label>
+
+                        <input
+                            type="number"
+                            id="vectorU2"
+                            value="0"
+                            step="any"
+                        >
+
+                    </div>
+
+
+                    <div class="vector-input-card">
+
+                        <h4>Vektor v</h4>
+
+                        <label for="vectorV1">Komponen X</label>
+
+                        <input
+                            type="number"
+                            id="vectorV1"
+                            value="0"
+                            step="any"
+                        >
+
+                        <label for="vectorV2">Komponen Y</label>
+
+                        <input
+                            type="number"
+                            id="vectorV2"
+                            value="1"
+                            step="any"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- KOMBINASI LINIER -->
+                <h3>3. Kombinasi Linier</h3>
+
+                <p>
+                    Masukkan nilai koefisien α dan β untuk menghitung
+                    hasil kombinasi αu + βv.
+                </p>
+
+                <div class="vector-coefficient-area">
+
+                    <div class="dimension-group">
+
+                        <label for="vectorAlpha">Koefisien α</label>
+
+                        <input
+                            type="number"
+                            id="vectorAlpha"
+                            value="2"
+                            step="any"
+                        >
+
+                    </div>
+
+
+                    <div class="dimension-group">
+
+                        <label for="vectorBeta">Koefisien β</label>
+
+                        <input
+                            type="number"
+                            id="vectorBeta"
+                            value="3"
+                            step="any"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <button type="button" id="calculateVector">
+                    Analisis Ruang Vektor
+                </button>
+
+
+                <!-- GRAFIK VEKTOR -->
+                <h3>4. Visualisasi Vektor</h3>
+
+                <div class="vector-canvas-container">
+
+                    <canvas id="vectorCanvas"></canvas>
+
+                </div>
+
+                <p class="vector-note">
+                    Vektor u, v, dan hasil kombinasi linier akan
+                    ditampilkan pada bidang koordinat.
+                </p>
+
+
+                <!-- HASIL KOMBINASI -->
+                <div class="matrix-result-section">
+
+                    <h3>5. Hasil Kombinasi Linier</h3>
+
+                    <div id="vectorCombinationResult">
+                        Hasil kombinasi linier akan ditampilkan di sini.
+                    </div>
+
+                </div>
+
+
+                <!-- SPAN -->
+                <div class="matrix-result-section">
+
+                    <h3>6. Analisis Span</h3>
+
+                    <div id="vectorSpanResult">
+                        Analisis span akan ditampilkan di sini.
+                    </div>
+
+                </div>
+
+
+                <!-- KEBEBASAN LINIER -->
+                <div class="matrix-result-section">
+
+                    <h3>7. Kebebasan Linier</h3>
+
+                    <div id="vectorIndependenceResult">
+                        Hasil pemeriksaan kebebasan linier akan
+                        ditampilkan di sini.
+                    </div>
+
+                </div>
+
             </div>
+
         </section>
+
 
 
         <!-- Modul Nilai dan Vektor Eigen -->
