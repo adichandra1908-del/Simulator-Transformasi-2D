@@ -1603,3 +1603,257 @@ html {
         width: fit-content;
     }
 }
+
+
+
+/* ================================= */
+/* TRANSFORMASI BASIS STANDAR */
+/* ================================= */
+
+#basisMatrixInputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(65px, 85px));
+    gap: 9px;
+    width: max-content;
+    max-width: 100%;
+    margin: 15px 0 20px;
+}
+
+#basisMatrixInputs input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 6px;
+    text-align: center;
+    font-size: 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+}
+
+#calculateBasisTransform {
+    width: 100%;
+    padding: 12px 18px;
+    margin: 10px 0 20px;
+    border: none;
+    border-radius: 7px;
+    background-color: #3979D6;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#calculateBasisTransform:hover {
+    background-color: #245DAF;
+}
+
+#basisTransformResult {
+    padding: 18px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 8px;
+    color: #475569;
+    line-height: 1.8;
+    overflow-x: auto;
+}
+
+.basis-result-item {
+    padding: 12px;
+    margin-top: 10px;
+    background-color: #F8FAFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 6px;
+}
+
+.basis-result-item strong {
+    color: #263449;
+}
+
+.basis-status {
+    padding: 13px;
+    margin-top: 15px;
+    border-radius: 7px;
+    font-weight: 700;
+}
+
+.basis-status-success {
+    background-color: #DCFCE7;
+    color: #166534;
+}
+
+.basis-status-warning {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+/* Grafik transformasi basis */
+
+#basisCanvas {
+    display: block;
+    width: 100%;
+    height: 420px;
+}
+
+.basis-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.basis-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: #475569;
+}
+
+.basis-legend-color {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+}
+
+@media (max-width: 768px) {
+    #basisCanvas {
+        height: 350px;
+    }
+}
+
+
+
+/* ================================= */
+/* MODUL NILAI DAN VEKTOR EIGEN */
+/* ================================= */
+
+#eigenMatrixInputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(65px, 85px));
+    gap: 9px;
+    width: max-content;
+    margin: 15px 0 20px;
+}
+
+#eigenMatrixInputs input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 6px;
+    text-align: center;
+    font-size: 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+}
+
+#calculateEigen {
+    width: 100%;
+    padding: 12px 18px;
+    margin: 10px 0 20px;
+    border: none;
+    border-radius: 7px;
+    background-color: #3979D6;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#calculateEigen:hover {
+    background-color: #245DAF;
+}
+
+/* Hasil karakteristik dan eigenvalue */
+
+#eigenCharacteristic,
+#eigenValueResult,
+#eigenVectorResult,
+#eigenVerificationResult {
+    padding: 16px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1E6EF;
+    border-radius: 8px;
+    color: #475569;
+    line-height: 1.8;
+    overflow-x: auto;
+}
+
+.eigen-result-item {
+    padding: 12px;
+    margin-top: 10px;
+    background-color: #F8FAFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+.eigen-status {
+    padding: 13px;
+    margin-top: 12px;
+    border-radius: 7px;
+    font-weight: 700;
+}
+
+.eigen-status-success {
+    background-color: #DCFCE7;
+    color: #166534;
+}
+
+.eigen-status-warning {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.eigen-status-error {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+.eigen-explanation {
+    margin-top: 12px;
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Grafik eigenvector */
+
+#eigenCanvas {
+    display: block;
+    width: 100%;
+    height: 420px;
+}
+
+.eigen-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 15px;
+}
+
+.eigen-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #475569;
+    font-size: 13px;
+}
+
+.eigen-color {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+}
+
+@media (max-width: 768px) {
+    #eigenCanvas {
+        height: 350px;
+    }
+
+    #eigenMatrixInputs {
+        max-width: 100%;
+    }
+}

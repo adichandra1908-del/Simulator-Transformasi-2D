@@ -457,8 +457,6 @@
 
                 </div>
 
-            </div>
-
         </section>
 
 
@@ -930,6 +928,54 @@
                     </div>
 
                 </div>
+                 <!-- TRANSFORMASI BASIS STANDAR -->
+
+                <div class="matrix-result-section">
+
+                    <h3>8. Transformasi Basis Standar</h3>
+
+                    <p>
+                        Masukkan matriks transformasi A untuk menghitung
+                        hasil transformasi basis standar e₁ dan e₂.
+                    </p>
+
+                    <div class="matrix-input-card">
+
+                        <h4>Matriks Transformasi A (2 × 2)</h4>
+
+                        <div
+                            id="basisMatrixInputs"
+                            class="matrix-input-grid">
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="calculateBasisTransform">
+                        Hitung A × e₁ dan A × e₂
+                    </button>
+
+                    <div id="basisTransformResult">
+                        Hasil transformasi basis akan ditampilkan di sini.
+                    </div>
+
+                    <h4 style="margin-top: 25px;">
+                        Visualisasi Transformasi Basis
+                    </h4>
+
+                    <div class="vector-canvas-container">
+
+                        <canvas id="basisCanvas"></canvas>
+
+                    </div>
+
+                    <p class="vector-note">
+                        Grafik memperlihatkan basis standar e₁ dan e₂
+                        serta hasil transformasinya Ae₁ dan Ae₂.
+                    </p>
+
+                </div>
+
+            </div>
 
             </div>
 
@@ -938,15 +984,134 @@
 
 
         <!-- Modul Nilai dan Vektor Eigen -->
+        
         <section class="module-section" id="nilai-vektor-eigen">
+
             <h2>Nilai & Vektor Eigen</h2>
+
             <p>
-                Pelajari nilai eigen dan vektor eigen suatu matriks.
+                Hitung eigenvalue dan eigenvector matriks 2 × 2,
+                kemudian visualisasikan hubungan antara v dan Av
+                pada bidang Kartesius.
             </p>
-            <div class="module-placeholder">
-                Modul Nilai & Vektor Eigen akan dikembangkan di sini.
+
+            <div class="matrix-tool">
+
+                <!-- INPUT MATRIKS -->
+                <h3>1. Matriks Transformasi A</h3>
+
+                <p>
+                    Masukkan empat elemen matriks persegi berukuran 2 × 2.
+                </p>
+
+                <div class="matrix-input-card">
+
+                    <div
+                        id="eigenMatrixInputs"
+                        class="matrix-input-grid">
+                    </div>
+
+                </div>
+
+                <button type="button" id="calculateEigen">
+                    Hitung Nilai & Vektor Eigen
+                </button>
+
+
+                <!-- PERSAMAAN KARAKTERISTIK -->
+                <div class="matrix-result-section">
+
+                    <h3>2. Persamaan Karakteristik</h3>
+
+                    <div id="eigenCharacteristic">
+                        Persamaan karakteristik akan ditampilkan di sini.
+                    </div>
+
+                </div>
+
+
+                <!-- EIGENVALUE -->
+                <div class="matrix-result-section">
+
+                    <h3>3. Hasil Eigenvalue</h3>
+
+                    <div id="eigenValueResult">
+                        Nilai eigen akan ditampilkan di sini.
+                    </div>
+
+                </div>
+
+
+                <!-- EIGENVECTOR -->
+                <div class="matrix-result-section">
+
+                    <h3>4. Hasil Eigenvector</h3>
+
+                    <div id="eigenVectorResult">
+                        Vektor eigen akan ditampilkan di sini.
+                    </div>
+
+                </div>
+
+
+                <!-- VERIFIKASI -->
+                <div class="matrix-result-section">
+
+                    <h3>5. Verifikasi Av = λv</h3>
+
+                    <div id="eigenVerificationResult">
+                        Hasil verifikasi akan ditampilkan di sini.
+                    </div>
+
+                </div>
+
+
+                <!-- VISUALISASI -->
+                <div class="matrix-result-section">
+
+                    <h3>6. Visualisasi Vektor Eigen</h3>
+
+                    <p>
+                        Perhatikan arah vektor eigen (v) dan hasil
+                        transformasinya (Av).
+                    </p>
+
+                    <div class="vector-canvas-container">
+
+                        <canvas id="eigenCanvas"></canvas>
+
+                    </div>
+
+                    <div class="eigen-legend">
+
+                        <div class="eigen-legend-item">
+                            <span class="eigen-color" 
+                                style="background-color: #3979D6;">
+                            </span>
+                            Vektor eigen v
+                        </div>
+
+                        <div class="eigen-legend-item">
+                            <span class="eigen-color"
+                                style="background-color: #E58A24;">
+                            </span>
+                            Hasil Av
+                        </div>
+
+                    </div>
+
+                    <p class="vector-note">
+                        Vektor eigen mempertahankan arah garisnya
+                        setelah transformasi. Panjangnya dapat berubah
+                        atau arahnya berbalik sesuai nilai eigen.
+                    </p>
+
+                </div>
+
             </div>
+
         </section>
+
 
     </main>
 

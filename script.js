@@ -3561,3 +3561,1403 @@ window.addEventListener(
 // ====================================
 
 jalankanAnalisisVektor();
+
+
+
+// ====================================
+// TRANSFORMASI BASIS STANDAR
+// ====================================
+
+// Mengambil elemen HTML
+const basisMatrixInputs =
+    document.getElementById("basisMatrixInputs");
+
+const basisTransformResult =
+    document.getElementById("basisTransformResult");
+
+const basisCanvas =
+    document.getElementById("basisCanvas");
+
+const basisCtx =
+    basisCanvas.getContext("2d");
+
+const BASIS_EPSILON = 1e-10;
+
+let dataBasisTerakhir = null;
+
+
+// ====================================
+// 1. MEMBUAT INPUT MATRIKS A
+// ====================================
+
+function buatInputMatriksBasis() {
+
+    basisMatrixInputs.innerHTML = "";
+
+    const nilaiAwal = [
+        [2, 1],
+        [1, 3]
+    ];
+
+    basisMatrixInputs.style.gridTemplateColumns =
+        "repeat(2, minmax(65px, 85px))";
+
+    for (let i = 0; i < 2; i++) {
+
+        for (let j = 0; j < 2; j++) {
+
+            const input = document.createElement("input");
+
+            input.type = "number";
+            input.step = "any";
+            input.value = nilaiAwal[i][j];
+
+            input.id = `basis_${i}_${j}`;
+
+            input.setAttribute(
+                "aria-label",
+                `Matriks A baris ${i + 1} kolom ${j + 1}`
+            );
+
+            basisMatrixInputs.appendChild(input);
+        }
+    }
+}
+
+
+// ====================================
+// 2. MEMBACA MATRIKS A
+// ====================================
+
+function bacaMatriksBasis() {
+
+    const matriks = [];
+
+    for (let i = 0; i < 2; i++) {
+
+        const baris = [];
+
+        for (let j = 0; j < 2; j++) {
+
+            const input = document.getElementById(
+                `basis_${i}_${j}`
+            );
+
+            if (!input || input.value.trim() === "") {
+                throw new Error(
+                    `Elemen matriks A baris ${i + 1}, kolom ${j + 1} belum diisi.`
+                );
+            }
+
+            const nilai = Number(input.value);
+
+            if (!Number.isFinite(nilai)) {
+                throw new Error("Matriks A harus berisi angka yang valid.");
+            }
+
+            baris.push(nilai);
+        }
+
+        matriks.push(baris);
+    }
+
+    return matriks;
+}
+
+
+// ====================================
+// 3. MENGHITUNG A × e1 DAN A × e2
+// ====================================
+
+function hitungTransformasiBasis(A) {
+
+    // Basis standar pertama
+    const e1 = [1, 0];
+
+    // Basis standar kedua
+    const e2 = [0, 1];
+
+    // Perkalian matriks A dengan e1
+    const Ae1 = [
+        A[0][0] * e1[0] + A[0][1] * e1[1],
+        A[1][0] * e1[0] + A[1][1] * e1[1]
+    ];
+
+    // Perkalian matriks A dengan e2
+    const Ae2 = [
+        A[0][0] * e2[0] + A[0][1] * e2[1],
+        A[1][0] * e2[0] + A[1][1] * e2[1]
+    ];
+
+    // Determinan matriks A
+    const determinan =
+        A[0][0] * A[1][1] -
+        A[0][1] * A[1][0];
+
+    return {
+        e1,
+        e2,
+        Ae1,
+        Ae2,
+        determinan
+    };
+}
+
+
+// ====================================
+// 4. FORMAT ANGKA
+// ====================================
+
+function formatAngkaBasis(nilai) {
+
+    if (Math.abs(nilai) < BASIS_EPSILON) {
+        return "0";
+    }
+
+    return String(Number(nilai.toFixed(6)));
+}
+
+
+// ====================================
+// 5. MENAMPILKAN HASIL TRANSFORMASI
+// ====================================
+
+function tampilkanHasilTransformasiBasis(A, hasil) {
+
+    basisTransformResult.innerHTML = "";
+
+    const daftar = [
+
+        `Matriks A = [[${formatAngkaBasis(A[0][0])}, ${formatAngkaBasis(A[0][1])}], [${formatAngkaBasis(A[1][0])}, ${formatAngkaBasis(A[1][1])}]]`,
+
+        `e₁ = (${formatAngkaBasis(hasil.e1[0])}, ${formatAngkaBasis(hasil.e1[1])})`,
+
+        `e₂ = (${formatAngkaBasis(hasil.e2[0])}, ${formatAngkaBasis(hasil.e2[1])})`,
+
+        `Ae₁ = (${formatAngkaBasis(hasil.Ae1[0])}, ${formatAngkaBasis(hasil.Ae1[1])})`,
+
+        `Ae₂ = (${formatAngkaBasis(hasil.Ae2[0])}, ${formatAngkaBasis(hasil.Ae2[1])})`,
+
+        `det(A) = ${formatAngkaBasis(hasil.determinan)}`
+
+    ];
+
+    daftar.forEach(function (teks) {
+
+        const item = document.createElement("div");
+
+        item.className = "basis-result-item";
+
+        item.textContent = teks;
+
+        basisTransformResult.appendChild(item);
+    });
+
+
+    // Menentukan apakah hasil transformasi
+    // masih membentuk basis R2
+    const status = document.createElement("div");
+
+    status.className = "basis-status";
+
+    const skalaDet = Math.max(
+        1,
+        Math.abs(A[0][0] * A[1][1]) +
+        Math.abs(A[0][1] * A[1][0])
+    );
+
+    const bebasLinier =
+        Math.abs(hasil.determinan) >
+        BASIS_EPSILON * skalaDet;
+
+    if (bebasLinier) {
+
+        status.classList.add("basis-status-success");
+
+        status.textContent =
+            "Ae₁ dan Ae₂ bebas linier serta membentuk basis R².";
+
+    } else {
+
+        status.classList.add("basis-status-warning");
+
+        status.textContent =
+            "Ae₁ dan Ae₂ bergantung linier dan tidak membentuk basis R².";
+    }
+
+    basisTransformResult.appendChild(status);
+}
+
+
+// ====================================
+// 6. MENGATUR UKURAN CANVAS
+// ====================================
+
+function aturUkuranBasisCanvas() {
+
+    const ukuran = basisCanvas.getBoundingClientRect();
+
+    const dpr = window.devicePixelRatio || 1;
+
+    if (ukuran.width <= 0 || ukuran.height <= 0) {
+        return;
+    }
+
+    basisCanvas.width =
+        Math.round(ukuran.width * dpr);
+
+    basisCanvas.height =
+        Math.round(ukuran.height * dpr);
+
+    basisCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (dataBasisTerakhir) {
+
+        gambarGrafikBasis(
+            dataBasisTerakhir
+        );
+    }
+}
+
+
+// ====================================
+// 7. MENGGAMBAR PANAH BASIS
+// ====================================
+
+function gambarPanahBasis(
+    context,
+    pusatX,
+    pusatY,
+    skala,
+    vektor,
+    warna,
+    label
+) {
+
+    const akhirX =
+        pusatX + vektor[0] * skala;
+
+    const akhirY =
+        pusatY - vektor[1] * skala;
+
+    const awalX = pusatX;
+    const awalY = pusatY;
+
+    const deltaX = akhirX - awalX;
+    const deltaY = akhirY - awalY;
+
+    const panjang = Math.sqrt(
+        deltaX * deltaX + deltaY * deltaY
+    );
+
+    context.strokeStyle = warna;
+    context.fillStyle = warna;
+    context.lineWidth = 3;
+
+    // Vektor nol
+    if (panjang < 1) {
+
+        context.beginPath();
+
+        context.arc(
+            pusatX,
+            pusatY,
+            5,
+            0,
+            Math.PI * 2
+        );
+
+        context.fill();
+
+        return;
+    }
+
+    // Garis vektor
+    context.beginPath();
+
+    context.moveTo(awalX, awalY);
+    context.lineTo(akhirX, akhirY);
+
+    context.stroke();
+
+    // Kepala panah
+    const sudut = Math.atan2(deltaY, deltaX);
+    const ukuranPanah = 11;
+
+    context.beginPath();
+
+    context.moveTo(akhirX, akhirY);
+
+    context.lineTo(
+        akhirX - ukuranPanah *
+        Math.cos(sudut - Math.PI / 6),
+        akhirY - ukuranPanah *
+        Math.sin(sudut - Math.PI / 6)
+    );
+
+    context.lineTo(
+        akhirX - ukuranPanah *
+        Math.cos(sudut + Math.PI / 6),
+        akhirY - ukuranPanah *
+        Math.sin(sudut + Math.PI / 6)
+    );
+
+    context.closePath();
+
+    context.fill();
+
+    // Label vektor
+    context.fillStyle = warna;
+    context.font = "bold 13px Arial";
+    context.textAlign = "left";
+
+    context.fillText(
+        label,
+        akhirX + 7,
+        akhirY - 7
+    );
+}
+
+
+// ====================================
+// 8. MENGGAMBAR GRAFIK BASIS
+// ====================================
+
+function gambarGrafikBasis(data) {
+
+    const ukuran = basisCanvas.getBoundingClientRect();
+
+    const lebar = ukuran.width;
+    const tinggi = ukuran.height;
+
+    if (lebar <= 0 || tinggi <= 0) {
+        return;
+    }
+
+    basisCtx.clearRect(0, 0, lebar, tinggi);
+
+    const pusatX = lebar / 2;
+    const pusatY = tinggi / 2;
+
+    // Menentukan jangkauan grafik agar semua
+    // vektor dapat terlihat
+    const nilaiTerbesar = Math.max(
+        1,
+        Math.abs(data.Ae1[0]),
+        Math.abs(data.Ae1[1]),
+        Math.abs(data.Ae2[0]),
+        Math.abs(data.Ae2[1])
+    );
+
+    const batas = nilaiTerbesar * 1.3;
+
+    const skala = Math.min(
+        (lebar / 2 - 45) / batas,
+        (tinggi / 2 - 40) / batas
+    );
+
+    // Menggambar grid
+    gambarGridVektor(
+        basisCtx,
+        lebar,
+        tinggi,
+        pusatX,
+        pusatY,
+        skala
+    );
+
+    // e1 - biru
+    gambarPanahBasis(
+        basisCtx,
+        pusatX,
+        pusatY,
+        skala,
+        data.e1,
+        "#3979D6",
+        "e₁"
+    );
+
+    // e2 - hijau
+    gambarPanahBasis(
+        basisCtx,
+        pusatX,
+        pusatY,
+        skala,
+        data.e2,
+        "#16A34A",
+        "e₂"
+    );
+
+    // Ae1 - oranye
+    gambarPanahBasis(
+        basisCtx,
+        pusatX,
+        pusatY,
+        skala,
+        data.Ae1,
+        "#E58A24",
+        "Ae₁"
+    );
+
+    // Ae2 - ungu
+    gambarPanahBasis(
+        basisCtx,
+        pusatX,
+        pusatY,
+        skala,
+        data.Ae2,
+        "#9333EA",
+        "Ae₂"
+    );
+}
+
+
+// ====================================
+// 9. MENJALANKAN TRANSFORMASI BASIS
+// ====================================
+
+function jalankanTransformasiBasis() {
+
+    try {
+
+        const A = bacaMatriksBasis();
+
+        const hasil = hitungTransformasiBasis(A);
+
+        tampilkanHasilTransformasiBasis(A, hasil);
+
+        // Simpan data agar grafik bisa digambar ulang
+        dataBasisTerakhir = hasil;
+
+        // Gambar grafik
+        aturUkuranBasisCanvas();
+
+    } catch (error) {
+
+        basisTransformResult.textContent = error.message;
+
+    }
+}
+
+
+// ====================================
+// 10. EVENT LISTENER
+// ====================================
+
+document.getElementById("calculateBasisTransform")
+    .addEventListener("click", function () {
+
+        jalankanTransformasiBasis();
+    });
+
+
+// Menggambar ulang ketika ukuran browser berubah
+window.addEventListener(
+    "resize",
+    aturUkuranBasisCanvas
+);
+
+
+// ====================================
+// 11. INISIALISASI
+// ====================================
+
+buatInputMatriksBasis();
+
+jalankanTransformasiBasis();
+
+
+
+// ====================================
+// MODUL NILAI DAN VEKTOR EIGEN (2x2)
+// ====================================
+
+const eigenMatrixInputs =
+    document.getElementById("eigenMatrixInputs");
+
+const eigenCharacteristic =
+    document.getElementById("eigenCharacteristic");
+
+const eigenValueResult =
+    document.getElementById("eigenValueResult");
+
+const eigenVectorResult =
+    document.getElementById("eigenVectorResult");
+
+const eigenVerificationResult =
+    document.getElementById("eigenVerificationResult");
+
+const eigenCanvas =
+    document.getElementById("eigenCanvas");
+
+const eigenCtx = eigenCanvas.getContext("2d");
+
+const EIGEN_EPSILON = 1e-10;
+
+let dataEigenTerakhir = null;
+
+
+// ====================================
+// 1. MEMBUAT INPUT MATRIKS A
+// ====================================
+
+function buatInputMatriksEigen() {
+
+    eigenMatrixInputs.innerHTML = "";
+
+    const nilaiAwal = [
+        [2, 0],
+        [0, 3]
+    ];
+
+    eigenMatrixInputs.style.gridTemplateColumns =
+        "repeat(2, minmax(65px, 85px))";
+
+    for (let i = 0; i < 2; i++) {
+
+        for (let j = 0; j < 2; j++) {
+
+            const input = document.createElement("input");
+
+            input.type = "number";
+            input.step = "any";
+            input.value = nilaiAwal[i][j];
+
+            input.id = `eigen_${i}_${j}`;
+
+            input.setAttribute(
+                "aria-label",
+                `Matriks eigen baris ${i + 1}, kolom ${j + 1}`
+            );
+
+            eigenMatrixInputs.appendChild(input);
+        }
+    }
+}
+
+
+// ====================================
+// 2. MEMBACA MATRIKS A
+// ====================================
+
+function bacaMatriksEigen() {
+
+    const matriks = [];
+
+    for (let i = 0; i < 2; i++) {
+
+        const baris = [];
+
+        for (let j = 0; j < 2; j++) {
+
+            const input = document.getElementById(
+                `eigen_${i}_${j}`
+            );
+
+            if (!input || input.value.trim() === "") {
+                throw new Error(
+                    `Elemen matriks baris ${i + 1}, kolom ${j + 1} belum diisi.`
+                );
+            }
+
+            const nilai = Number(input.value);
+
+            if (!Number.isFinite(nilai)) {
+                throw new Error("Matriks harus berisi angka yang valid.");
+            }
+
+            baris.push(nilai);
+        }
+
+        matriks.push(baris);
+    }
+
+    return matriks;
+}
+
+
+// ====================================
+// 3. FORMAT ANGKA EIGEN
+// ====================================
+
+function formatAngkaEigen(nilai) {
+
+    if (Math.abs(nilai) < EIGEN_EPSILON) {
+        return "0";
+    }
+
+    return String(Number(nilai.toFixed(6)));
+}
+
+
+// ====================================
+// 4. MENCARI VEKTOR EIGEN
+// ====================================
+
+function cariVektorEigen(A, lambda) {
+
+    // Membentuk matriks (A - λI)
+    const p = A[0][0] - lambda;
+    const q = A[0][1];
+
+    const r = A[1][0];
+    const s = A[1][1] - lambda;
+
+    const ukuran = Math.max(
+        1,
+        Math.abs(A[0][0]),
+        Math.abs(A[0][1]),
+        Math.abs(A[1][0]),
+        Math.abs(A[1][1]),
+        Math.abs(lambda)
+    );
+
+    const toleransi = EIGEN_EPSILON * ukuran;
+
+    // Panjang masing-masing baris
+    const panjangBaris1 = Math.hypot(p, q);
+    const panjangBaris2 = Math.hypot(r, s);
+
+    // Jika A - λI mendekati matriks nol,
+    // setiap vektor nonnol adalah vektor eigen.
+    if (
+        panjangBaris1 < toleransi &&
+        panjangBaris2 < toleransi
+    ) {
+
+        return {
+            basis: [
+                [1, 0],
+                [0, 1]
+            ],
+            dimensi: 2,
+            semuaVektor: true
+        };
+    }
+
+    // Memilih baris dengan nilai terbesar
+    // untuk mengurangi kesalahan numerik
+    let x;
+    let y;
+
+    if (panjangBaris1 >= panjangBaris2) {
+
+        x = -q;
+        y = p;
+
+    } else {
+
+        x = -s;
+        y = r;
+    }
+
+    // Normalisasi agar panjang vektor = 1
+    const panjang = Math.hypot(x, y);
+
+    if (panjang < toleransi) {
+        throw new Error(
+            "Vektor eigen tidak dapat dihitung dengan stabil."
+        );
+    }
+
+    x /= panjang;
+    y /= panjang;
+
+    // Menyamakan orientasi tanda agar lebih konsisten
+    if (
+        x < -toleransi ||
+        (Math.abs(x) <= toleransi && y < 0)
+    ) {
+        x = -x;
+        y = -y;
+    }
+
+    return {
+        basis: [[x, y]],
+        dimensi: 1,
+        semuaVektor: false
+    };
+}
+
+
+// ====================================
+// 5. MENGHITUNG NILAI EIGEN
+// ====================================
+
+function hitungNilaiEigen(A) {
+
+    const a = A[0][0];
+    const b = A[0][1];
+    const c = A[1][0];
+    const d = A[1][1];
+
+    // Trace dan determinan
+    const trace = a + d;
+    const determinan = a * d - b * c;
+
+    // Persamaan karakteristik:
+    // λ² - trace(A)λ + det(A) = 0
+
+    const diskriminan =
+        trace * trace - 4 * determinan;
+
+    const toleransi =
+        EIGEN_EPSILON *
+        Math.max(
+            1,
+            Math.abs(trace * trace),
+            Math.abs(4 * determinan)
+        );
+
+    const hasil = {
+        A,
+        trace,
+        determinan,
+        diskriminan,
+        kompleks: false,
+        pasangan: []
+    };
+
+
+    // --------------------------------
+    // EIGENVALUE KOMPLEKS
+    // --------------------------------
+
+    if (diskriminan < -toleransi) {
+
+        hasil.kompleks = true;
+
+        const bagianReal = trace / 2;
+        const bagianImajiner =
+            Math.sqrt(-diskriminan) / 2;
+
+        hasil.nilaiKompleks = {
+            real: bagianReal,
+            imajiner: bagianImajiner
+        };
+
+        return hasil;
+    }
+
+
+    // --------------------------------
+    // EIGENVALUE REAL
+    // --------------------------------
+
+    const akarDiskriminan = Math.sqrt(
+        Math.max(0, diskriminan)
+    );
+
+    const lambda1 =
+        (trace + akarDiskriminan) / 2;
+
+    const lambda2 =
+        (trace - akarDiskriminan) / 2;
+
+
+    // Eigenvalue berulang cukup diproses sekali
+    const daftarLambda =
+        Math.abs(lambda1 - lambda2) <= toleransi
+            ? [trace / 2]
+            : [lambda1, lambda2];
+
+
+    daftarLambda.forEach(function (lambda, indeks) {
+
+        const hasilVektor = cariVektorEigen(A, lambda);
+
+        hasil.pasangan.push({
+
+            lambda,
+
+            vektor: hasilVektor.basis,
+
+            dimensiRuangEigen: hasilVektor.dimensi,
+
+            semuaVektor: hasilVektor.semuaVektor,
+
+            label: `λ${indeks + 1}`
+
+        });
+    });
+
+    return hasil;
+}
+
+
+// ====================================
+// 6. MENGHITUNG AV
+// ====================================
+
+function hitungAv(A, v) {
+
+    return [
+        A[0][0] * v[0] + A[0][1] * v[1],
+        A[1][0] * v[0] + A[1][1] * v[1]
+    ];
+}
+
+
+// ====================================
+// 7. MENAMPILKAN PERSAMAAN KARAKTERISTIK
+// ====================================
+
+function tampilkanKarakteristik(hasil) {
+
+    eigenCharacteristic.innerHTML = "";
+
+    const keterangan = document.createElement("p");
+
+    keterangan.textContent =
+        "Persamaan karakteristik: det(A - λI) = 0";
+
+    const persamaan = document.createElement("div");
+
+    persamaan.className = "eigen-result-item";
+
+    persamaan.textContent =
+        `λ² - (${formatAngkaEigen(hasil.trace)})λ ` +
+        `+ (${formatAngkaEigen(hasil.determinan)}) = 0`;
+
+    const diskriminan = document.createElement("div");
+
+    diskriminan.className = "eigen-result-item";
+
+    diskriminan.textContent =
+        `Diskriminan = ${formatAngkaEigen(hasil.diskriminan)}`;
+
+    eigenCharacteristic.appendChild(keterangan);
+    eigenCharacteristic.appendChild(persamaan);
+    eigenCharacteristic.appendChild(diskriminan);
+}
+
+
+// ====================================
+// 8. MENAMPILKAN EIGENVALUE
+// ====================================
+
+function tampilkanNilaiEigen(hasil) {
+
+    eigenValueResult.innerHTML = "";
+
+    if (hasil.kompleks) {
+
+        const nilai = hasil.nilaiKompleks;
+
+        const bagianReal = formatAngkaEigen(nilai.real);
+        const bagianImajiner =
+            formatAngkaEigen(nilai.imajiner);
+
+        const item = document.createElement("div");
+
+        item.className = "eigen-result-item";
+
+        item.textContent =
+            `λ₁ = ${bagianReal} + ${bagianImajiner}i`;
+
+        eigenValueResult.appendChild(item);
+
+        const item2 = document.createElement("div");
+
+        item2.className = "eigen-result-item";
+
+        item2.textContent =
+            `λ₂ = ${bagianReal} - ${bagianImajiner}i`;
+
+        eigenValueResult.appendChild(item2);
+
+        const penjelasan = document.createElement("p");
+
+        penjelasan.className = "eigen-explanation";
+
+        penjelasan.textContent =
+            "Matriks memiliki eigenvalue kompleks. Tidak ada eigenvector real, sehingga visualisasi vektor eigen real tidak dapat ditampilkan.";
+
+        eigenValueResult.appendChild(penjelasan);
+
+        return;
+    }
+
+    hasil.pasangan.forEach(function (pasangan, indeks) {
+
+        const item = document.createElement("div");
+
+        item.className = "eigen-result-item";
+
+        item.textContent =
+            `λ${indeks + 1} = ${formatAngkaEigen(pasangan.lambda)}`;
+
+        eigenValueResult.appendChild(item);
+    });
+}
+
+
+// ====================================
+// 9. MENAMPILKAN EIGENVECTOR
+// ====================================
+
+function tampilkanVektorEigen(hasil) {
+
+    eigenVectorResult.innerHTML = "";
+
+    if (hasil.kompleks) {
+
+        eigenVectorResult.textContent =
+            "Tidak terdapat eigenvector real untuk pasangan eigenvalue ini.";
+
+        return;
+    }
+
+    hasil.pasangan.forEach(function (pasangan, indeks) {
+
+        const judul = document.createElement("div");
+
+        judul.className = "eigen-result-item";
+
+        judul.textContent =
+            `Untuk λ${indeks + 1} = ${formatAngkaEigen(pasangan.lambda)}`;
+
+        eigenVectorResult.appendChild(judul);
+
+
+        if (pasangan.semuaVektor) {
+
+            const keterangan = document.createElement("p");
+
+            keterangan.className = "eigen-explanation";
+
+            keterangan.textContent =
+                "Matriks A merupakan kelipatan matriks identitas. Semua vektor real nonnol merupakan eigenvector. Berikut dua contoh basis ruang eigennya.";
+
+            eigenVectorResult.appendChild(keterangan);
+        }
+
+        pasangan.vektor.forEach(function (v, nomor) {
+
+            const item = document.createElement("div");
+
+            item.className = "eigen-result-item";
+
+            const label =
+                pasangan.semuaVektor
+                    ? `Contoh eigenvector ${nomor + 1}`
+                    : "Eigenvector";
+
+            item.textContent =
+                `${label}: v = (${formatAngkaEigen(v[0])}, ${formatAngkaEigen(v[1])})`;
+
+            eigenVectorResult.appendChild(item);
+        });
+
+        if (
+            pasangan.lambda === hasil.pasangan[indeks].lambda &&
+            pasangan.dimensiRuangEigen === 1 &&
+            hasil.pasangan.length === 1
+        ) {
+
+            const keterangan = document.createElement("p");
+
+            keterangan.className = "eigen-explanation";
+
+            keterangan.textContent =
+                "Eigenvalue memiliki multiplicity aljabar 2, sedangkan dimensi ruang eigennya 1.";
+
+            eigenVectorResult.appendChild(keterangan);
+        }
+    });
+}
+
+
+// ====================================
+// 10. VERIFIKASI AV = λv
+// ====================================
+
+function tampilkanVerifikasiEigen(hasil) {
+
+    eigenVerificationResult.innerHTML = "";
+
+    if (hasil.kompleks) {
+
+        eigenVerificationResult.textContent =
+            "Verifikasi vektor eigen real tidak dapat dilakukan karena eigenvalue bersifat kompleks.";
+
+        return;
+    }
+
+    hasil.pasangan.forEach(function (pasangan, indeks) {
+
+        const judul = document.createElement("div");
+
+        judul.className = "eigen-result-item";
+
+        judul.textContent =
+            `Verifikasi untuk λ${indeks + 1} = ${formatAngkaEigen(pasangan.lambda)}`;
+
+        eigenVerificationResult.appendChild(judul);
+
+
+        pasangan.vektor.forEach(function (v, nomor) {
+
+            const Av = hitungAv(hasil.A, v);
+
+            const lambdaV = [
+                pasangan.lambda * v[0],
+                pasangan.lambda * v[1]
+            ];
+
+            const selisih = Math.hypot(
+                Av[0] - lambdaV[0],
+                Av[1] - lambdaV[1]
+            );
+
+            const benar =
+                selisih <= 1e-8 *
+                Math.max(
+                    1,
+                    Math.hypot(Av[0], Av[1]),
+                    Math.hypot(lambdaV[0], lambdaV[1])
+                );
+
+            const item = document.createElement("div");
+
+            item.className = "eigen-result-item";
+
+            item.textContent =
+                `Av = (${formatAngkaEigen(Av[0])}, ${formatAngkaEigen(Av[1])})`;
+
+            eigenVerificationResult.appendChild(item);
+
+            const item2 = document.createElement("div");
+
+            item2.className = "eigen-result-item";
+
+            item2.textContent =
+                `λv = (${formatAngkaEigen(lambdaV[0])}, ${formatAngkaEigen(lambdaV[1])})`;
+
+            eigenVerificationResult.appendChild(item2);
+
+            const status = document.createElement("div");
+
+            status.className =
+                benar
+                    ? "eigen-status eigen-status-success"
+                    : "eigen-status eigen-status-error";
+
+            status.textContent =
+                benar
+                    ? "Verifikasi berhasil: Av = λv."
+                    : "Verifikasi tidak sesuai. Periksa ketelitian numerik.";
+
+            eigenVerificationResult.appendChild(status);
+        });
+    });
+}
+
+
+// ====================================
+// 11. MENGATUR UKURAN CANVAS EIGEN
+// ====================================
+
+function aturUkuranCanvasEigen() {
+
+    const ukuran = eigenCanvas.getBoundingClientRect();
+
+    const dpr = window.devicePixelRatio || 1;
+
+    if (ukuran.width <= 0 || ukuran.height <= 0) {
+        return;
+    }
+
+    eigenCanvas.width =
+        Math.round(ukuran.width * dpr);
+
+    eigenCanvas.height =
+        Math.round(ukuran.height * dpr);
+
+    eigenCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (dataEigenTerakhir) {
+
+        gambarGrafikEigen(dataEigenTerakhir);
+    }
+}
+
+
+// ====================================
+// 12. MENGGAMBAR PANAH EIGEN
+// ====================================
+
+function gambarPanahEigen(
+    context,
+    pusatX,
+    pusatY,
+    skala,
+    vektor,
+    warna,
+    label,
+    garisPutus
+) {
+
+    const akhirX = pusatX + vektor[0] * skala;
+    const akhirY = pusatY - vektor[1] * skala;
+
+    const deltaX = akhirX - pusatX;
+    const deltaY = akhirY - pusatY;
+
+    const panjang = Math.hypot(deltaX, deltaY);
+
+    context.strokeStyle = warna;
+    context.fillStyle = warna;
+    context.lineWidth = 3;
+
+    context.setLineDash(
+        garisPutus ? [7, 5] : []
+    );
+
+    if (panjang < 1) {
+
+        context.beginPath();
+
+        context.arc(
+            pusatX,
+            pusatY,
+            5,
+            0,
+            Math.PI * 2
+        );
+
+        context.fill();
+
+        context.setLineDash([]);
+
+        return;
+    }
+
+    // Garis vektor
+    context.beginPath();
+
+    context.moveTo(pusatX, pusatY);
+    context.lineTo(akhirX, akhirY);
+
+    context.stroke();
+
+    context.setLineDash([]);
+
+    // Kepala panah
+    const sudut = Math.atan2(deltaY, deltaX);
+    const ukuranPanah = 11;
+
+    context.beginPath();
+
+    context.moveTo(akhirX, akhirY);
+
+    context.lineTo(
+        akhirX - ukuranPanah *
+        Math.cos(sudut - Math.PI / 6),
+        akhirY - ukuranPanah *
+        Math.sin(sudut - Math.PI / 6)
+    );
+
+    context.lineTo(
+        akhirX - ukuranPanah *
+        Math.cos(sudut + Math.PI / 6),
+        akhirY - ukuranPanah *
+        Math.sin(sudut + Math.PI / 6)
+    );
+
+    context.closePath();
+    context.fill();
+
+    // Label
+    context.font = "bold 13px Arial";
+    context.textAlign = "left";
+
+    context.fillText(
+        label,
+        akhirX + 7,
+        akhirY - 7
+    );
+}
+
+
+// ====================================
+// 13. MENGGAMBAR GRAFIK EIGEN
+// ====================================
+
+function gambarGrafikEigen(hasil) {
+
+    const ukuran = eigenCanvas.getBoundingClientRect();
+
+    const lebar = ukuran.width;
+    const tinggi = ukuran.height;
+
+    if (lebar <= 0 || tinggi <= 0) {
+        return;
+    }
+
+    eigenCtx.clearRect(0, 0, lebar, tinggi);
+
+    if (hasil.kompleks) {
+
+        eigenCtx.fillStyle = "#64748B";
+        eigenCtx.font = "14px Arial";
+        eigenCtx.textAlign = "center";
+
+        eigenCtx.fillText(
+            "Eigenvalue kompleks: tidak ada eigenvector real untuk divisualisasikan.",
+            lebar / 2,
+            tinggi / 2
+        );
+
+        return;
+    }
+
+    const vektorGrafik = [];
+
+    hasil.pasangan.forEach(function (pasangan) {
+
+        pasangan.vektor.forEach(function (v) {
+
+            const Av = hitungAv(hasil.A, v);
+
+            vektorGrafik.push({
+                v,
+                Av,
+                lambda: pasangan.lambda
+            });
+        });
+    });
+
+
+    // Menentukan batas grafik berdasarkan nilai terbesar
+    let nilaiTerbesar = 1;
+
+    vektorGrafik.forEach(function (item) {
+
+        nilaiTerbesar = Math.max(
+            nilaiTerbesar,
+            Math.abs(item.v[0]),
+            Math.abs(item.v[1]),
+            Math.abs(item.Av[0]),
+            Math.abs(item.Av[1])
+        );
+    });
+
+    const pusatX = lebar / 2;
+    const pusatY = tinggi / 2;
+
+    const skala = Math.min(
+        (lebar / 2 - 55) / (nilaiTerbesar * 1.25),
+        (tinggi / 2 - 40) / (nilaiTerbesar * 1.25)
+    );
+
+    // Grid dan sumbu menggunakan helper grafik vektor
+    gambarGridVektor(
+        eigenCtx,
+        lebar,
+        tinggi,
+        pusatX,
+        pusatY,
+        skala
+    );
+
+
+    // Gambar Av dahulu agar v tetap terlihat
+    vektorGrafik.forEach(function (item, indeks) {
+
+        gambarPanahEigen(
+            eigenCtx,
+            pusatX,
+            pusatY,
+            skala,
+            item.Av,
+            "#E58A24",
+            `Av${indeks + 1}`,
+            true
+        );
+    });
+
+
+    // Gambar vektor eigen
+    vektorGrafik.forEach(function (item, indeks) {
+
+        gambarPanahEigen(
+            eigenCtx,
+            pusatX,
+            pusatY,
+            skala,
+            item.v,
+            "#3979D6",
+            `v${indeks + 1}`,
+            false
+        );
+    });
+}
+
+
+// ====================================
+// 14. MENJALANKAN SELURUH PERHITUNGAN
+// ====================================
+
+function jalankanPerhitunganEigen() {
+
+    try {
+
+        const A = bacaMatriksEigen();
+
+        // Hitung eigenvalue dan eigenvector
+        const hasil = hitungNilaiEigen(A);
+
+        // Simpan hasil untuk grafik
+        dataEigenTerakhir = hasil;
+
+        // Tampilkan persamaan karakteristik
+        tampilkanKarakteristik(hasil);
+
+        // Tampilkan nilai eigen
+        tampilkanNilaiEigen(hasil);
+
+        // Tampilkan vektor eigen
+        tampilkanVektorEigen(hasil);
+
+        // Verifikasi hubungan Av = λv
+        tampilkanVerifikasiEigen(hasil);
+
+        // Gambar grafik
+        aturUkuranCanvasEigen();
+
+    } catch (error) {
+
+        eigenCharacteristic.textContent = error.message;
+        eigenValueResult.textContent = error.message;
+        eigenVectorResult.textContent = error.message;
+        eigenVerificationResult.textContent = error.message;
+    }
+}
+
+
+// ====================================
+// 15. EVENT LISTENER
+// ====================================
+
+document.getElementById("calculateEigen")
+    .addEventListener("click", function () {
+
+        jalankanPerhitunganEigen();
+    });
+
+
+// Gambar ulang ketika ukuran browser berubah
+window.addEventListener(
+    "resize",
+    aturUkuranCanvasEigen
+);
+
+
+// ====================================
+// 16. INISIALISASI
+// ====================================
+
+buatInputMatriksEigen();
+
+jalankanPerhitunganEigen();
