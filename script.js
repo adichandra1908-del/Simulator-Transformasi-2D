@@ -19,10 +19,12 @@ const ctxHasil = canvasHasil.getContext("2d");
 // Baris pertama = koordinat X
 // Baris kedua   = koordinat Y
 
-const matriksF = [
+let matriksF = [
     [0, 1, 1, 3, 3, 1, 1, 4, 4, 0],
     [0, 0, 2, 2, 3, 3, 4, 4, 5, 5]
 ];
+
+let namaBangunAktif = "Huruf F";
 
 // Menyimpan semua transformasi yang diterapkan
 let daftarTransformasi = [];
@@ -32,6 +34,18 @@ let matriksTransformasi = [
     [1, 0],
     [0, 1]
 ];
+
+
+// Format angka bersama agar nilai kecil tidak tampil keliru sebagai 0.
+function formatNilaiNumerik(nilai, digit = 6) {
+    if (!Number.isFinite(nilai)) return String(nilai);
+    if (nilai === 0 || Object.is(nilai, -0)) return "0";
+    const absolut = Math.abs(nilai);
+    if (absolut < 1e-5 || absolut >= 1e7) {
+        return nilai.toExponential(4);
+    }
+    return String(Number(nilai.toFixed(digit)));
+}
 
 
 // ====================================
@@ -304,6 +318,151 @@ aturUkuranCanvas();
 
 
 // ====================================
+// PILIHAN BANGUN DAN TITIK CUSTOM
+// ====================================
+
+const shapePreset = document.getElementById("shapePreset");
+const customPointPanel = document.getElementById("customPointPanel");
+const customPointCount = document.getElementById("customPointCount");
+const customPointsInputs = document.getElementById("customPointsInputs");
+const shapeInfo = document.getElementById("shapeInfo");
+const shapeCoordinateMatrix = document.getElementById("shapeCoordinateMatrix");
+
+const daftarBangunBawaan = {
+    "huruf-f": {
+        nama: "Huruf F",
+        koordinat: [
+            [0, 1, 1, 3, 3, 1, 1, 4, 4, 0],
+            [0, 0, 2, 2, 3, 3, 4, 4, 5, 5]
+        ]
+    },
+    "triangle": {
+        nama: "Segitiga",
+        koordinat: [
+            [0, 4, 2],
+            [0, 0, 3]
+        ]
+    },
+    "square": {
+        nama: "Persegi",
+        koordinat: [
+            [0, 4, 4, 0],
+            [0, 0, 4, 4]
+        ]
+    }
+};
+
+function salinMatriksKoordinat(matriks) {
+    return matriks.map(baris => [...baris]);
+}
+
+function tampilkanInformasiBangun() {
+    shapeInfo.textContent = `Bangun aktif: ${namaBangunAktif} | Matriks koordinat berukuran 2 × ${matriksF[0].length}.`;
+    shapeCoordinateMatrix.textContent = `X = [${matriksF[0].map(formatAngkaUmum).join(", ")}] | Y = [${matriksF[1].map(formatAngkaUmum).join(", ")}]`;
+    const leftDescription = document.getElementById("canvasOriginalDescription");
+    const rightDescription = document.getElementById("canvasResultDescription");
+    if (leftDescription) leftDescription.textContent = `${namaBangunAktif} sebelum transformasi.`;
+    if (rightDescription) rightDescription.textContent = `${namaBangunAktif} setelah transformasi matriks.`;
+}
+
+function formatAngkaUmum(nilai) {
+    return formatNilaiNumerik(Number(nilai), 4);
+}
+
+function pilihBangunBawaan(kunci) {
+    const bangun = daftarBangunBawaan[kunci];
+    if (!bangun) return;
+    matriksF = salinMatriksKoordinat(bangun.koordinat);
+    namaBangunAktif = bangun.nama;
+    tampilkanInformasiBangun();
+    gambarKoordinat();
+}
+
+function buatInputTitikCustom() {
+    const jumlah = Number(customPointCount.value);
+    if (!Number.isInteger(jumlah) || jumlah < 1 || jumlah > 12) {
+        alert("Jumlah titik harus antara 1 sampai 12.");
+        return;
+    }
+
+    customPointsInputs.innerHTML = "";
+    customPointsInputs.style.gridTemplateColumns = "repeat(3, minmax(75px, 1fr))";
+
+    ["Titik", "X", "Y"].forEach(teks => {
+        const head = document.createElement("strong");
+        head.textContent = teks;
+        customPointsInputs.appendChild(head);
+    });
+
+    const nilaiAwal = [
+        [0, 0], [4, 0], [3, 3], [1, 4]
+    ];
+
+    for (let i = 0; i < jumlah; i++) {
+        const label = document.createElement("span");
+        label.textContent = `P${i + 1}`;
+        customPointsInputs.appendChild(label);
+
+        for (let j = 0; j < 2; j++) {
+            const input = document.createElement("input");
+            input.type = "number";
+            input.step = "any";
+            input.id = `customPoint_${i}_${j}`;
+            input.value = nilaiAwal[i] ? nilaiAwal[i][j] : 0;
+            input.setAttribute("aria-label", `Titik P${i + 1} komponen ${j === 0 ? "X" : "Y"}`);
+            customPointsInputs.appendChild(input);
+        }
+    }
+}
+
+function terapkanTitikCustom() {
+    try {
+        const jumlah = Number(customPointCount.value);
+        const xs = [];
+        const ys = [];
+
+        for (let i = 0; i < jumlah; i++) {
+            const inputX = document.getElementById(`customPoint_${i}_0`);
+            const inputY = document.getElementById(`customPoint_${i}_1`);
+            if (!inputX || !inputY || inputX.value.trim() === "" || inputY.value.trim() === "") {
+                throw new Error(`Koordinat titik P${i + 1} belum lengkap.`);
+            }
+            const x = Number(inputX.value);
+            const y = Number(inputY.value);
+            if (!Number.isFinite(x) || !Number.isFinite(y)) {
+                throw new Error(`Koordinat titik P${i + 1} tidak valid.`);
+            }
+            xs.push(x);
+            ys.push(y);
+        }
+
+        matriksF = [xs, ys];
+        namaBangunAktif = `Titik Custom (${jumlah} titik)`;
+        tampilkanInformasiBangun();
+        gambarKoordinat();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+shapePreset.addEventListener("change", function () {
+    const preset = this.value;
+    customPointPanel.hidden = preset !== "custom";
+    if (preset === "custom") {
+        buatInputTitikCustom();
+    } else {
+        pilihBangunBawaan(preset);
+    }
+});
+
+document.getElementById("generateCustomPoints").addEventListener("click", buatInputTitikCustom);
+document.getElementById("applyCustomPoints").addEventListener("click", terapkanTitikCustom);
+
+// Inisialisasi informasi bangun awal
+tampilkanInformasiBangun();
+
+
+// ====================================
 // 9. FITUR ZOOM
 // ====================================
 
@@ -390,8 +549,9 @@ function perbaruiMatriksGabungan() {
         );
     }
 
-    // Perbarui tampilan informasi
+    // Perbarui tampilan informasi dan analisis geometris
     tampilkanMatriksGabungan();
+    tampilkanAnalisisTransformasi();
 
     // Gambar ulang bangun
     gambarKoordinat();
@@ -583,6 +743,73 @@ function tampilkanMatriksGabungan() {
 }
 
 
+// ====================================
+// ANALISIS DETERMINAN TRANSFORMASI AKTIF
+// ====================================
+
+function rankMatriksTransformasi2x2(A) {
+    const det = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    const maksimum = Math.max(...A.flat().map(Math.abs));
+    if (maksimum === 0) return 0;
+    const eps = 1e-10 * maksimum * maksimum;
+    if (Math.abs(det) > eps) return 2;
+    return 1;
+}
+
+function tampilkanAnalisisTransformasi() {
+    const target = document.getElementById("transformationAnalysis");
+    if (!target) return;
+
+    const det = matriksTransformasi[0][0] * matriksTransformasi[1][1]
+        - matriksTransformasi[0][1] * matriksTransformasi[1][0];
+    const rank = rankMatriksTransformasi2x2(matriksTransformasi);
+    const luas = Math.abs(det);
+
+    let orientasi;
+    let dampak;
+    const skalaRelatif = Math.max(...matriksTransformasi.flat().map(Math.abs));
+    const toleransiDet = skalaRelatif === 0 ? 0 : 1e-10 * skalaRelatif * skalaRelatif;
+    if (Math.abs(det) <= toleransiDet) {
+        orientasi = "Tidak terdefinisi setelah kolaps (det(A) = 0)";
+        dampak = "Bangun kehilangan dimensi: hasil transformasi berada pada garis atau titik.";
+    } else if (det < 0) {
+        orientasi = "Terbalik / tercermin (det(A) < 0)";
+        dampak = "Orientasi bangun berubah arah.";
+    } else {
+        orientasi = "Dipertahankan (det(A) > 0)";
+        dampak = "Orientasi bangun tetap.";
+    }
+
+    const dimensi = rank === 2 ? "2 dimensi (bidang)" : rank === 1 ? "1 dimensi (garis)" : "0 dimensi (titik)";
+    target.innerHTML = `
+        <div class="analysis-item"><span>Matriks gabungan</span><strong>[${matriksTransformasi[0].map(v => Number(v.toFixed(3))).join(", ")}]<br>[${matriksTransformasi[1].map(v => Number(v.toFixed(3))).join(", ")}]</strong></div>
+        <div class="analysis-item"><span>Determinan det(A)</span><strong>${formatAngkaUmum(det)}</strong></div>
+        <div class="analysis-item"><span>Faktor skala luas |det(A)|</span><strong>${formatAngkaUmum(luas)}×</strong></div>
+        <div class="analysis-item"><span>Orientasi</span><strong>${orientasi}</strong></div>
+        <div class="analysis-item"><span>Rank / dimensi hasil</span><strong>${rank} / ${dimensi}</strong></div>
+        <p class="analysis-note">${dampak} Faktor luas berlaku untuk bangun 2D yang luasnya tidak nol.</p>
+    `;
+}
+
+
+document.getElementById("resetAllTransforms").addEventListener("click", function () {
+    daftarTransformasi = [];
+    document.getElementById("scaleX").value = 1;
+    document.getElementById("scaleY").value = 1;
+    document.getElementById("rotationAngle").value = 0;
+    document.getElementById("shearFactor").value = 1;
+    document.getElementById("customA11").value = 1;
+    document.getElementById("customA12").value = 0;
+    document.getElementById("customA21").value = 0;
+    document.getElementById("customA22").value = 1;
+    ["reflectionInfo", "shearInfo", "customMatrixInfo"].forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = "Belum ada transformasi diterapkan.";
+    });
+    perbaruiMatriksGabungan();
+});
+
+
 /* ============================= */
 /* TRANSFORMASI SHEARING */
 /* ============================= */
@@ -706,23 +933,42 @@ document.getElementById("resetCustomMatrix").addEventListener("click", function 
 // NAVIGASI SIDEBAR
 // ====================================
 
-const menuNavigasi = document.querySelectorAll(
-    "#mainNavigation a"
-);
+const menuNavigasi = document.querySelectorAll("#mainNavigation a");
+const bagianNavigasi = Array.from(menuNavigasi)
+    .map(menu => document.querySelector(menu.getAttribute("href")))
+    .filter(Boolean);
 
-menuNavigasi.forEach(function (menu) {
-
-    menu.addEventListener("click", function () {
-
-        // Hapus status aktif dari semua menu
-        menuNavigasi.forEach(function (item) {
-            item.classList.remove("active");
-        });
-
-        // Aktifkan menu yang diklik
-        this.classList.add("active");
+function setMenuAktif(id) {
+    menuNavigasi.forEach(menu => {
+        menu.classList.toggle("active", menu.getAttribute("href") === `#${id}`);
     });
+}
 
+menuNavigasi.forEach(menu => {
+    menu.addEventListener("click", function () {
+        setMenuAktif(this.getAttribute("href").slice(1));
+    });
+});
+
+document.querySelectorAll(".dashboard-card[href^='#']").forEach(kartu => {
+    kartu.addEventListener("click", function () {
+        setMenuAktif(this.getAttribute("href").slice(1));
+    });
+});
+
+if ("IntersectionObserver" in window) {
+    const observerNavigasi = new IntersectionObserver(entries => {
+        const terlihat = entries
+            .filter(entry => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (terlihat[0]) setMenuAktif(terlihat[0].target.id);
+    }, { rootMargin: "-15% 0px -70% 0px", threshold: [0, 0.1, 0.25, 0.5] });
+    bagianNavigasi.forEach(bagian => observerNavigasi.observe(bagian));
+}
+
+window.addEventListener("hashchange", function () {
+    const id = window.location.hash.slice(1);
+    if (id) setMenuAktif(id);
 });
 
 
@@ -1409,10 +1655,7 @@ function hitungDeterminan(matriks) {
 // ====================================
 
 function formatDeterminan(nilai) {
-
-    const hasil = Number(nilai.toFixed(6));
-
-    return Object.is(hasil, -0) ? "0" : String(hasil);
+    return formatNilaiNumerik(nilai, 6);
 }
 
 
@@ -1423,7 +1666,6 @@ function formatDeterminan(nilai) {
 function tampilkanProsesDeterminan(matriks, hasil) {
 
     const ordo = matriks.length;
-
     let proses = "";
 
     if (ordo === 2) {
@@ -1433,120 +1675,89 @@ function tampilkanProsesDeterminan(matriks, hasil) {
         const c = matriks[1][0];
         const d = matriks[1][1];
 
+        const sukuAD = a * d;
+        const sukuBC = b * c;
+
         proses = `
             <p><strong>Rumus determinan 2 × 2:</strong></p>
-
-            <p>
-                det(A) = (a × d) - (b × c)
-            </p>
-
-            <p>
-                det(A) =
-                (${a} × ${d}) -
-                (${b} × ${c})
-            </p>
-
-            <p>
-                det(A) =
-                ${formatDeterminan(a * d)} -
-                ${formatDeterminan(b * c)}
-            </p>
+            <p>det(A) = (a × d) - (b × c)</p>
+            <p>det(A) = (${a} × ${d}) - (${b} × ${c})</p>
+            <p>det(A) = ${formatDeterminan(sukuAD)} - (${formatDeterminan(sukuBC)})</p>
+            <p>det(A) = ${formatDeterminan(hasil)}</p>
         `;
 
     } else {
 
         const daftarMinor = [];
-
-        let ekspansi = [];
+        const sukuEkspansi = [];
+        const sukuNumerik = [];
 
         for (let j = 0; j < ordo; j++) {
 
-            const minor = buatMinorDeterminan(
-                matriks,
-                0,
-                j
+            const minor = buatMinorDeterminan(matriks, 0, j);
+            const nilaiMinor = hitungDeterminan(minor);
+            const tanda = j % 2 === 0 ? 1 : -1;
+            const suku = tanda * matriks[0][j] * nilaiMinor;
+
+            const operator = j === 0 ? "" : (tanda > 0 ? " + " : " - ");
+            sukuEkspansi.push(
+                `${operator}(${formatDeterminan(matriks[0][j])} × (${formatDeterminan(nilaiMinor)}))`
             );
 
-            const nilaiMinor = hitungDeterminan(minor);
-
-            const tanda = j % 2 === 0 ? "+" : "-";
-
-            ekspansi.push(
-                `(${matriks[0][j]} × ${formatDeterminan(nilaiMinor)})`
+            const nilaiSuku = Math.abs(matriks[0][j] * nilaiMinor);
+            const operatorNumerik = sukuNumerik.length === 0
+                ? (suku < 0 ? "-" : "")
+                : (suku < 0 ? " - " : " + ");
+            sukuNumerik.push(
+                `${operatorNumerik}${formatDeterminan(nilaiSuku)}`
             );
 
             daftarMinor.push(`
-                <p>
-                    <strong>Minor M₁${j + 1}:</strong>
-                    det(M₁${j + 1}) =
-                    ${formatDeterminan(nilaiMinor)}
-                </p>
+                <p><strong>Minor M₁${j + 1}:</strong> det(M₁${j + 1}) = ${formatDeterminan(nilaiMinor)}</p>
             `);
 
-            // Menampilkan perhitungan minor 2 × 2
             if (minor.length === 2) {
-
-                const nilai =
-                    `(${minor[0][0]} × ${minor[1][1]}) - ` +
-                    `(${minor[0][1]} × ${minor[1][0]})`;
+                const uraianMinor =
+                    `(${formatDeterminan(minor[0][0])} × ${formatDeterminan(minor[1][1])}) - ` +
+                    `(${formatDeterminan(minor[0][1])} × ${formatDeterminan(minor[1][0])})`;
 
                 daftarMinor.push(`
-                    <p class="det-explanation">
-                        = ${nilai} =
-                        ${formatDeterminan(nilaiMinor)}
-                    </p>
+                    <p class="det-explanation">Perhitungan minor: ${uraianMinor} = ${formatDeterminan(nilaiMinor)}</p>
                 `);
             }
         }
 
         proses = `
-            <p>
-                <strong>Metode ekspansi kofaktor baris pertama:</strong>
-            </p>
-
-            <p>
-                det(A) =
-                ${ekspansi.map((item, index) =>
-                    index === 0
-                        ? item
-                        : (index % 2 === 0 ? " + " : " - ") +
-                          item.replace(/^\(/, "").replace(/\)$/, "")
-                ).join("")}
-            </p>
-
-            <p><strong>Nilai determinan minor:</strong></p>
-
+            <p><strong>Metode ekspansi kofaktor baris pertama:</strong></p>
+            <p>det(A) = ${sukuEkspansi.join("")}</p>
+            <p><strong>Nilai setiap suku:</strong></p>
+            <p>det(A) = ${sukuNumerik.join("")}</p>
+            <p>det(A) = ${formatDeterminan(hasil)}</p>
+            <p><strong>Determinan minor:</strong></p>
             ${daftarMinor.join("")}
         `;
     }
 
     hasilDeterminan.innerHTML = `
         ${proses}
-
         <hr>
-
-        <p>
-            <strong>Hasil akhir:</strong>
-        </p>
-
-        <p class="det-value">
-            det(A) = ${formatDeterminan(hasil)}
-        </p>
+        <p><strong>Hasil akhir:</strong></p>
+        <p class="det-value">det(A) = ${formatDeterminan(hasil)}</p>
     `;
 }
-
 
 // ====================================
 // 7. MENAMPILKAN STATUS MATRIKS
 // ====================================
 
-function tampilkanStatusDeterminan(hasil) {
+function tampilkanStatusDeterminan(hasil, matriks) {
 
     const status = document.createElement("p");
 
     status.className = "det-status";
 
-    const toleransi = 1e-10;
+    const skala = Math.max(...matriks.flat().map(nilai => Math.abs(nilai)));
+    const toleransi = skala === 0 ? 0 : 1e-10 * Math.pow(skala, matriks.length);
 
     if (Math.abs(hasil) <= toleransi) {
 
@@ -1599,7 +1810,7 @@ function jalankanDeterminan() {
 
         tampilkanProsesDeterminan(matriks, hasil);
 
-        tampilkanStatusDeterminan(hasil);
+        tampilkanStatusDeterminan(hasil, matriks);
 
     } catch (error) {
 
@@ -1643,12 +1854,23 @@ document.getElementById("calculateDeterminant")
 
 buatInputDeterminan();
 
+// Isi kalkulator determinan dengan matriks gabungan Simulator 2D.
+document.getElementById("loadSimulatorMatrixDet").addEventListener("click", function () {
+    pilihanOrdoDet.value = "2";
+    buatInputDeterminan();
+    for (let i = 0; i < 2; i++) {
+        for (let j = 0; j < 2; j++) {
+            document.getElementById(`det_${i}_${j}`).value = matriksTransformasi[i][j];
+        }
+    }
+    document.getElementById("detSimulatorMatrixInfo").textContent =
+        "Matriks yang dimuat berasal dari transformasi gabungan Simulator 2D saat tombol ditekan.";
+    jalankanDeterminan();
+});
 
 
 // ====================================
 // MODUL OPERASI BARIS ELEMENTER (OBE)
-// METODE GAUSS-JORDAN
-// ====================================
 
 
 // Mengambil elemen HTML
@@ -1772,14 +1994,7 @@ function bacaMatriksOBE() {
 // ====================================
 
 function formatAngkaOBE(nilai) {
-
-    if (Math.abs(nilai) < OBE_EPSILON) {
-        return "0";
-    }
-
-    const hasil = Number(nilai.toFixed(6));
-
-    return String(hasil);
+    return formatNilaiNumerik(nilai, 6);
 }
 
 
@@ -2125,6 +2340,22 @@ document.getElementById("calculateOBE")
 
 buatInputOBE();
 
+// Muat dan proses matriks transformasi gabungan dengan algoritma OBE yang sama.
+document.getElementById("loadSimulatorMatrixOBE").addEventListener("click", function () {
+    obeRowsInput.value = 2;
+    obeColsInput.value = 2;
+    buatInputOBE();
+    for (let i = 0; i < 2; i++) {
+        for (let j = 0; j < 2; j++) {
+            document.getElementById(`obe_${i}_${j}`).value = matriksTransformasi[i][j];
+        }
+    }
+    jalankanOBE();
+    const hasil = hitungOBE(matriksTransformasi);
+    const dimensi = hasil.rank === 2 ? "bidang (R²)" : hasil.rank === 1 ? "garis" : "titik asal";
+    document.getElementById("obeSimulatorInfo").textContent =
+        `Matriks gabungan dianalisis. Rank(A) = ${hasil.rank}, sehingga dimensi Im(A) = ${hasil.rank} (${dimensi}).`;
+});
 
 
 // ====================================
@@ -2305,14 +2536,7 @@ function bentukMatriksAugmentedSPL(A, b) {
 // ====================================
 
 function formatAngkaSPL(nilai) {
-
-    if (Math.abs(nilai) < SPL_EPSILON) {
-        return "0";
-    }
-
-    const hasil = Number(nilai.toFixed(6));
-
-    return String(hasil);
+    return formatNilaiNumerik(nilai, 6);
 }
 
 
@@ -2882,6 +3106,125 @@ document.getElementById("calculateSPL")
 buatInputSPL();
 
 
+// ====================================
+// INVERSE MAPPING: A x = b
+// ====================================
+
+function tampilkanLangkahInverseMapping(daftarLangkah) {
+    const target = document.getElementById("inverseMappingSteps");
+    target.innerHTML = "";
+    daftarLangkah.forEach((langkah, indeks) => {
+        const kartu = document.createElement("div");
+        kartu.className = "spl-step-card";
+        const judul = document.createElement("h4");
+        judul.textContent = indeks === 0 ? "Matriks Augmented Awal" : `Langkah ${indeks}`;
+        const keterangan = document.createElement("p");
+        keterangan.textContent = langkah.keterangan;
+        kartu.appendChild(judul);
+        kartu.appendChild(keterangan);
+        const grid = document.createElement("div");
+        tampilkanMatriksAugmentedSPL(langkah.matriks, grid);
+        kartu.appendChild(grid);
+        target.appendChild(kartu);
+    });
+}
+
+function muatMatriksSimulatorKeInverseMapping() {
+    const A = salinMatriksKoordinat(matriksTransformasi);
+    document.getElementById("inverseMappingMatrixInfo").textContent =
+        `Matriks A yang digunakan: [[${A[0].map(formatAngkaUmum).join(", ")}], [${A[1].map(formatAngkaUmum).join(", ")}]].`;
+    return A;
+}
+
+function jalankanInverseMapping() {
+    try {
+        const A = muatMatriksSimulatorKeInverseMapping();
+        const bxInput = document.getElementById("inverseTargetX");
+        const byInput = document.getElementById("inverseTargetY");
+        if (!bxInput.value.trim() || !byInput.value.trim()) {
+            throw new Error("Koordinat hasil b harus diisi.");
+        }
+        const b = [Number(bxInput.value), Number(byInput.value)];
+        if (!b.every(Number.isFinite)) throw new Error("Koordinat hasil harus berupa angka valid.");
+
+        const data = hitungGaussJordanSPL(A, b);
+        const result = document.getElementById("inverseMappingResult");
+        result.innerHTML = "";
+
+        const infoRank = document.createElement("p");
+        infoRank.className = "spl-explanation";
+        infoRank.textContent = `Rank(A) = ${data.rankA} | Rank([A|b]) = ${data.rankAugmented}`;
+        result.appendChild(infoRank);
+
+        const status = document.createElement("div");
+        status.className = "spl-solution-status";
+
+        if (data.tidakKonsisten) {
+            status.textContent = "TIDAK ADA KOORDINAT ASAL";
+            status.style.backgroundColor = "#FEE2E2";
+            status.style.color = "#B91C1C";
+            result.appendChild(status);
+            const note = document.createElement("p");
+            note.className = "spl-explanation";
+            note.textContent = "Koordinat hasil b berada di luar image/range matriks A. Tidak ada x yang memenuhi A·x = b.";
+            result.appendChild(note);
+        } else if (data.rankA === 2) {
+            status.textContent = "SOLUSI TUNGGAL: KOORDINAT ASAL DITEMUKAN";
+            status.style.backgroundColor = "#DCFCE7";
+            status.style.color = "#166534";
+            result.appendChild(status);
+            for (let j = 0; j < 2; j++) {
+                const row = data.kolomPivot.indexOf(j);
+                const item = document.createElement("div");
+                item.className = "spl-solution-variable";
+                item.textContent = `x${j + 1} = ${formatAngkaSPL(data.matriks[row][2])}`;
+                result.appendChild(item);
+            }
+        } else {
+            status.textContent = "TAK HINGGA BANYAK KOORDINAT ASAL";
+            status.style.backgroundColor = "#FEF3C7";
+            status.style.color = "#92400E";
+            result.appendChild(status);
+            const freeColumns = [0, 1].filter(j => !data.kolomPivot.includes(j));
+            const names = {};
+            freeColumns.forEach((col, idx) => names[col] = `t${idx + 1}`);
+            for (let j = 0; j < 2; j++) {
+                const pivotRow = data.kolomPivot.indexOf(j);
+                let expression;
+                if (pivotRow < 0) {
+                    expression = names[j];
+                } else {
+                    const constant = data.matriks[pivotRow][2];
+                    const terms = freeColumns.map(col => ({
+                        koefisien: data.matriks[pivotRow][col],
+                        parameter: names[col]
+                    }));
+                    expression = buatEkspresiSPL(constant, terms);
+                }
+                const item = document.createElement("div");
+                item.className = "spl-solution-variable";
+                item.textContent = `x${j + 1} = ${expression}`;
+                result.appendChild(item);
+            }
+            const note = document.createElement("p");
+            note.className = "spl-explanation";
+            note.textContent = "Transformasi tidak satu-ke-satu. Beberapa titik asal dapat menghasilkan koordinat hasil yang sama.";
+            result.appendChild(note);
+        }
+
+        tampilkanLangkahInverseMapping(data.langkah);
+    } catch (error) {
+        document.getElementById("inverseMappingResult").textContent = error.message;
+        document.getElementById("inverseMappingSteps").textContent = "Tidak ada langkah yang dapat ditampilkan.";
+    }
+}
+
+document.getElementById("loadSimulatorMatrixSPL").addEventListener("click", jalankanInverseMapping);
+document.getElementById("solveInverseMapping").addEventListener("click", jalankanInverseMapping);
+
+// Tampilkan matriks aktif saat modul dibuka.
+muatMatriksSimulatorKeInverseMapping();
+
 
 // ====================================
 // MODUL RUANG VEKTOR (R2)
@@ -2932,12 +3275,7 @@ function bacaInputVektor(id) {
 // ====================================
 
 function formatAngkaVektor(nilai) {
-
-    if (Math.abs(nilai) < VEKTOR_EPSILON) {
-        return "0";
-    }
-
-    return String(Number(nilai.toFixed(6)));
+    return formatNilaiNumerik(nilai, 6);
 }
 
 
@@ -2964,21 +3302,26 @@ function analisisRuangVektor(u, v) {
     const determinan =
         u[0] * v[1] - u[1] * v[0];
 
-    const batas =
-        VEKTOR_EPSILON *
-        Math.max(
-            1,
-            Math.abs(u[0] * v[1]) +
-            Math.abs(u[1] * v[0])
-        );
+    const skala = Math.max(
+        Math.abs(u[0]), Math.abs(u[1]),
+        Math.abs(v[0]), Math.abs(v[1])
+    );
+
+    const batas = skala === 0
+        ? 0
+        : VEKTOR_EPSILON * skala * skala;
+
+    const batasVektor = skala === 0
+        ? 0
+        : VEKTOR_EPSILON * skala;
 
     const uNol =
-        Math.abs(u[0]) < VEKTOR_EPSILON &&
-        Math.abs(u[1]) < VEKTOR_EPSILON;
+        Math.abs(u[0]) <= batasVektor &&
+        Math.abs(u[1]) <= batasVektor;
 
     const vNol =
-        Math.abs(v[0]) < VEKTOR_EPSILON &&
-        Math.abs(v[1]) < VEKTOR_EPSILON;
+        Math.abs(v[0]) <= batasVektor &&
+        Math.abs(v[1]) <= batasVektor;
 
     const bebasLinier = Math.abs(determinan) > batas;
 
@@ -3709,12 +4052,7 @@ function hitungTransformasiBasis(A) {
 // ====================================
 
 function formatAngkaBasis(nilai) {
-
-    if (Math.abs(nilai) < BASIS_EPSILON) {
-        return "0";
-    }
-
-    return String(Number(nilai.toFixed(6)));
+    return formatNilaiNumerik(nilai, 6);
 }
 
 
@@ -4181,12 +4519,7 @@ function bacaMatriksEigen() {
 // ====================================
 
 function formatAngkaEigen(nilai) {
-
-    if (Math.abs(nilai) < EIGEN_EPSILON) {
-        return "0";
-    }
-
-    return String(Number(nilai.toFixed(6)));
+    return formatNilaiNumerik(nilai, 6);
 }
 
 
@@ -4204,7 +4537,6 @@ function cariVektorEigen(A, lambda) {
     const s = A[1][1] - lambda;
 
     const ukuran = Math.max(
-        1,
         Math.abs(A[0][0]),
         Math.abs(A[0][1]),
         Math.abs(A[1][0]),
@@ -4212,7 +4544,7 @@ function cariVektorEigen(A, lambda) {
         Math.abs(lambda)
     );
 
-    const toleransi = EIGEN_EPSILON * ukuran;
+    const toleransi = ukuran === 0 ? 0 : EIGEN_EPSILON * ukuran;
 
     // Panjang masing-masing baris
     const panjangBaris1 = Math.hypot(p, q);
@@ -4301,13 +4633,13 @@ function hitungNilaiEigen(A) {
     const diskriminan =
         trace * trace - 4 * determinan;
 
-    const toleransi =
-        EIGEN_EPSILON *
-        Math.max(
-            1,
-            Math.abs(trace * trace),
-            Math.abs(4 * determinan)
-        );
+    const skalaDiskriminan = Math.max(
+        Math.abs(trace * trace),
+        Math.abs(4 * determinan)
+    );
+    const toleransi = skalaDiskriminan === 0
+        ? 0
+        : EIGEN_EPSILON * skalaDiskriminan;
 
     const hasil = {
         A,
@@ -4610,13 +4942,14 @@ function tampilkanVerifikasiEigen(hasil) {
                 Av[1] - lambdaV[1]
             );
 
-            const benar =
-                selisih <= 1e-8 *
-                Math.max(
-                    1,
-                    Math.hypot(Av[0], Av[1]),
-                    Math.hypot(lambdaV[0], lambdaV[1])
-                );
+            const skalaVerifikasi = Math.max(
+                Math.hypot(Av[0], Av[1]),
+                Math.hypot(lambdaV[0], lambdaV[1])
+            );
+            const toleransiVerifikasi = skalaVerifikasi === 0
+                ? 1e-12
+                : 1e-8 * skalaVerifikasi;
+            const benar = selisih <= toleransiVerifikasi;
 
             const item = document.createElement("div");
 
@@ -4961,3 +5294,19 @@ window.addEventListener(
 buatInputMatriksEigen();
 
 jalankanPerhitunganEigen();
+
+// Menggunakan matriks gabungan Simulator 2D pada modul eigen.
+document.getElementById("loadSimulatorMatrixEigen").addEventListener("click", function () {
+    for (let i = 0; i < 2; i++) {
+        for (let j = 0; j < 2; j++) {
+            document.getElementById(`eigen_${i}_${j}`).value = matriksTransformasi[i][j];
+        }
+    }
+    document.getElementById("eigenSimulatorMatrixInfo").textContent =
+        "Matriks eigen diisi dari matriks gabungan Simulator 2D saat tombol ditekan.";
+    jalankanPerhitunganEigen();
+});
+
+
+// Render awal analisis matriks transformasi.
+tampilkanAnalisisTransformasi();

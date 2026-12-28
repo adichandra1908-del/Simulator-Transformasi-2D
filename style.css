@@ -1041,10 +1041,6 @@ html {
 
 /* Area input determinan */
 
-#determin anMatrixInputs {
-    display: grid;
-}
-
 #detMatrixInputs {
     display: grid;
     gap: 9px;
@@ -1856,4 +1852,219 @@ html {
     #eigenMatrixInputs {
         max-width: 100%;
     }
+}
+
+
+/* ================================= */
+/* FINALISASI SIMULATOR PROYEK 5 */
+/* ================================= */
+
+.shape-controls, .transformation-analysis {
+    padding: 20px;
+    margin: 20px 0;
+    background: #F8FAFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 10px;
+}
+
+.shape-controls h3, .transformation-analysis h3 {
+    margin: 0 0 10px;
+    color: #263449;
+}
+
+.shape-controls p, .transformation-analysis p {
+    color: #64748B;
+    line-height: 1.6;
+    font-size: 13px;
+}
+
+.shape-selector-row, .custom-point-count {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.shape-selector-row label, .custom-point-count label {
+    font-weight: 600;
+    color: #475569;
+}
+
+.shape-selector-row select, .custom-point-count input {
+    padding: 10px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background: white;
+    min-width: 140px;
+}
+
+.custom-point-panel {
+    margin-top: 15px;
+    padding: 15px;
+    background: white;
+    border: 1px solid #E1E6EF;
+    border-radius: 8px;
+}
+
+.custom-points-grid {
+    display: grid;
+    gap: 8px;
+    align-items: center;
+    width: min(100%, 470px);
+    margin: 12px 0;
+}
+
+.custom-points-grid strong {
+    color: #475569;
+    font-size: 13px;
+}
+
+.custom-points-grid span {
+    color: #64748B;
+    font-weight: 600;
+    text-align: center;
+}
+
+.custom-points-grid input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 6px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    text-align: center;
+}
+
+#generateCustomPoints, #applyCustomPoints, .integration-button, .secondary-action {
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 7px;
+    background: #3979D6;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#generateCustomPoints:hover, #applyCustomPoints:hover, .integration-button:hover {
+    background: #245DAF;
+}
+
+.secondary-action {
+    margin-top: 14px;
+    background: #64748B;
+}
+
+.secondary-action:hover {
+    background: #475569;
+}
+
+.shape-info, .shape-coordinate-matrix, .integration-info {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border: 1px solid #E1E6EF;
+    border-radius: 7px;
+    background: #FFFFFF;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.transformation-analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.analysis-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 13px;
+    background: white;
+    border: 1px solid #E1E6EF;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+}
+
+.analysis-item span {
+    color: #64748B;
+    font-size: 12px;
+}
+
+.analysis-item strong {
+    color: #263449;
+    font-size: 14px;
+}
+
+.analysis-note {
+    grid-column: 1 / -1;
+    padding: 12px;
+    background: #EFF6FF;
+    border-radius: 7px;
+}
+
+.integration-card {
+    margin: 15px 0 20px;
+    padding: 15px;
+    background: #F8FAFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 8px;
+}
+
+.inverse-mapping-section {
+    margin-top: 25px;
+}
+
+.inverse-target-inputs {
+    margin-top: 15px;
+}
+
+#solveInverseMapping {
+    width: 100%;
+    padding: 11px 16px;
+    margin: 8px 0 15px;
+    border: 0;
+    border-radius: 7px;
+    background: #3979D6;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#solveInverseMapping:hover {
+    background: #245DAF;
+}
+
+@media (max-width: 768px) {
+    .transformation-analysis-grid {
+        grid-template-columns: 1fr;
+    }
+    .shape-selector-row, .custom-point-count {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    #generateCustomPoints, #applyCustomPoints {
+        width: 100%;
+    }
+}
+
+
+.core-engine-note {
+    margin: 22px 0 28px;
+    padding: 17px 18px;
+    background: #EFF6FF;
+    border-left: 4px solid #3979D6;
+    border-radius: 8px;
+    color: #263449;
+    line-height: 1.65;
+    font-size: 13px;
+}
+
+.core-engine-note p {
+    margin-top: 7px;
+    color: #526174;
 }

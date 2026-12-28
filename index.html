@@ -75,6 +75,12 @@
 
             </div>
 
+            <div class="core-engine-note">
+                <strong>Fitur Utama (Core Engine): Simulator 2D</strong>
+                <p>Fitur utama MatrixLab menerapkan matriks transformasi 2 × 2 pada koordinat bangun, lalu membandingkan bentuk sebelum dan sesudah transformasi.</p>
+                <p><strong>Modul eksplorasi / validasi:</strong> Operasi Matriks, Determinan & OBE, SPL, Ruang Vektor, serta Nilai & Vektor Eigen digunakan untuk mempelajari dan memvalidasi konsep pendukung.</p>
+            </div>
+
             <!-- Daftar Modul -->
             <div class="dashboard-modules">
 
@@ -127,6 +133,31 @@
         <section class="simulator" id="simulator-2d">
             <h2>Visualisasi Transformasi 2D</h2>
 
+            <!-- Pilih bangun / titik custom -->
+            <div class="control-section shape-controls">
+                <h3>Objek Geometri</h3>
+                <p>Pilih bangun bawaan atau masukkan titik koordinat sendiri. Koordinat disimpan sebagai matriks 2 × n.</p>
+                <div class="shape-selector-row">
+                    <label for="shapePreset">Pilih Bangun</label>
+                    <select id="shapePreset">
+                        <option value="huruf-f">Huruf F</option>
+                        <option value="triangle">Segitiga</option>
+                        <option value="square">Persegi</option>
+                        <option value="custom">Titik Custom</option>
+                    </select>
+                </div>
+                <div id="customPointPanel" class="custom-point-panel" hidden>
+                    <div class="custom-point-count">
+                        <label for="customPointCount">Jumlah titik (1–12)</label>
+                        <input type="number" id="customPointCount" min="1" max="12" value="4">
+                        <button type="button" id="generateCustomPoints">Buat Input Titik</button>
+                    </div>
+                    <div id="customPointsInputs" class="custom-points-grid"></div>
+                    <button type="button" id="applyCustomPoints">Terapkan Titik Custom</button>
+                </div>
+                <div id="shapeInfo" class="shape-info">Bangun aktif: Huruf F | Matriks koordinat 2 × 10.</div>
+                <div id="shapeCoordinateMatrix" class="shape-coordinate-matrix"></div>
+            </div>
 
             <!-- Kontrol Scaling -->
             <div class="scaling-controls">
@@ -283,6 +314,14 @@
 
             </div>
 
+            <div class="control-section transformation-analysis">
+                <h3>Analisis Matriks Transformasi Gabungan</h3>
+                <p>Analisis berikut selalu menggunakan matriks gabungan dari seluruh transformasi yang sedang aktif.</p>
+                <div id="transformationAnalysis" class="transformation-analysis-grid">
+                    Analisis determinan dan dimensi hasil akan muncul di sini.
+                </div>
+                <button type="button" id="resetAllTransforms" class="secondary-action">Reset Semua Transformasi</button>
+            </div>
 
             <!-- pengaturan tampiilan -->
             <div class="zoom-controls">
@@ -308,7 +347,7 @@
                         <canvas id="canvasTransformasi"></canvas>
                     </div>
 
-                    <p class="canvas-description">
+                    <p class="canvas-description" id="canvasOriginalDescription">
                         Bentuk huruf F asli sebelum transformasi.
                     </p>
                 </div>
@@ -321,7 +360,7 @@
                     <canvas id="canvasHasilTransformasi"></canvas>
                 </div>
 
-                <p class="canvas-description">
+                <p class="canvas-description" id="canvasResultDescription">
                     Bentuk huruf F setelah transformasi matriks.
                 </p>
             </div>
@@ -457,6 +496,7 @@
 
                 </div>
 
+            </div>
         </section>
 
 
@@ -479,7 +519,15 @@
 
                 <p>
                     Masukkan matriks persegi untuk menghitung nilai determinan.
+                    Untuk menganalisis transformasi aktif, ambil matriks gabungan dari Simulator 2D.
                 </p>
+
+                <button type="button" id="loadSimulatorMatrixDet" class="integration-button">
+                    Gunakan Matriks Gabungan Simulator 2D
+                </button>
+                <div id="detSimulatorMatrixInfo" class="integration-info">
+                    Belum mengambil matriks dari Simulator 2D.
+                </div>
 
                 <div class="dimension-group">
 
@@ -531,15 +579,20 @@
 
                 <p>
                     Gunakan operasi baris elementer untuk menyederhanakan
-                    matriks dan menentukan rank.
+                    matriks dan menentukan rank. Kamu juga dapat langsung menganalisis
+                    matriks transformasi gabungan dari Simulator 2D.
                 </p>
 
-                
-                <!-- Kalkulator OBE -->
-                <div class="matrix-tool">
+                <div class="integration-card">
+                    <button type="button" id="loadSimulatorMatrixOBE" class="integration-button">
+                        Analisis Matriks Gabungan Simulator 2D
+                    </button>
+                    <div id="obeSimulatorInfo" class="integration-info">
+                        Matriks transformasi belum dimuat ke modul OBE.
+                    </div>
+                </div>
 
-                    
-
+                <!-- Input dan proses OBE -->
                     <!-- Pengaturan Ukuran Matriks -->
                     <div class="matrix-dimensions">
 
@@ -611,9 +664,6 @@
 
                     </div>
 
-                </div>
-
-
             </div>
 
         </section>
@@ -622,121 +672,83 @@
 
         <!-- Modul SPL -->
         <section class="module-section" id="spl">
-            
-            <section class="module-section" id="spl">
+            <h2>Sistem Persamaan Linier</h2>
+            <p>
+                Selesaikan sistem persamaan linier menggunakan metode eliminasi Gauss-Jordan.
+                Bagian transformasi balik menggunakan matriks gabungan Simulator 2D.
+            </p>
 
-                <h2>Sistem Persamaan Linier</h2>
-
-                <p>
-                    Selesaikan sistem persamaan linier menggunakan
-                    metode eliminasi Gauss-Jordan.
-                </p>
-
-                <div class="matrix-tool">
-
-                    <h3>1. Pengaturan Sistem Persamaan</h3>
-
-                    <div class="matrix-dimensions">
-
-                        <div class="dimension-group">
-
-                            <label for="splEquations">
-                                Jumlah Persamaan
-                            </label>
-
-                            <input
-                                type="number"
-                                id="splEquations"
-                                min="1"
-                                max="5"
-                                value="2"
-                            >
-
-                            <label for="splVariables">
-                                Jumlah Variabel
-                            </label>
-
-                            <input
-                                type="number"
-                                id="splVariables"
-                                min="1"
-                                max="5"
-                                value="2"
-                            >
-
-                        </div>
-
+            <div class="matrix-tool">
+                <h3>1. Pengaturan Sistem Persamaan</h3>
+                <div class="matrix-dimensions">
+                    <div class="dimension-group">
+                        <label for="splEquations">Jumlah Persamaan</label>
+                        <input type="number" id="splEquations" min="1" max="5" value="2">
+                        <label for="splVariables">Jumlah Variabel</label>
+                        <input type="number" id="splVariables" min="1" max="5" value="2">
                     </div>
-
-                    <h3>2. Matriks Koefisien (A)</h3>
-
-                    <div class="matrix-input-card">
-
-                        <div
-                            id="splMatrixInputs"
-                            class="matrix-input-grid">
-                        </div>
-
-                    </div>
-
-                    <h3>3. Vektor Konstanta (b)</h3>
-
-                    <div class="matrix-input-card">
-
-                        <div
-                            id="splConstantInputs"
-                            class="matrix-input-grid">
-                        </div>
-
-                    </div>
-
-                    <button type="button" id="generateSPL">
-                        Buat Sistem Persamaan
-                    </button>
-
-                    <button type="button" id="calculateSPL">
-                        Selesaikan SPL
-                    </button>
-
-                    <!-- Matriks Augmented -->
-                    <div class="matrix-result-section">
-
-                        <h3>4. Matriks Augmented [A | b]</h3>
-
-                        <div id="splAugmented">
-                            Matriks augmented akan ditampilkan di sini.
-                        </div>
-
-                    </div>
-
-                    <!-- Hasil SPL -->
-                    <div class="matrix-result-section">
-
-                        <h3>5. Hasil Penyelesaian</h3>
-
-                        <div id="splResult">
-                            Hasil penyelesaian SPL akan ditampilkan di sini.
-                        </div>
-
-                    </div>
-
-                    <!-- Langkah Penyelesaian -->
-                    <div class="matrix-result-section">
-
-                        <h3>6. Langkah-langkah Penyelesaian</h3>
-
-                        <div id="splSteps">
-                            Langkah eliminasi Gauss-Jordan akan ditampilkan di sini.
-                        </div>
-
-                    </div>
-
                 </div>
 
-            </section>
+                <h3>2. Matriks Koefisien (A)</h3>
+                <div class="matrix-input-card">
+                    <div id="splMatrixInputs" class="matrix-input-grid"></div>
+                </div>
 
+                <h3>3. Vektor Konstanta (b)</h3>
+                <div class="matrix-input-card">
+                    <div id="splConstantInputs" class="matrix-input-grid"></div>
+                </div>
+
+                <button type="button" id="generateSPL">Buat Sistem Persamaan</button>
+                <button type="button" id="calculateSPL">Selesaikan SPL</button>
+
+                <div class="matrix-result-section">
+                    <h3>4. Matriks Augmented [A | b]</h3>
+                    <div id="splAugmented">Matriks augmented akan ditampilkan di sini.</div>
+                </div>
+
+                <div class="matrix-result-section">
+                    <h3>5. Hasil Penyelesaian</h3>
+                    <div id="splResult">Hasil penyelesaian akan ditampilkan di sini.</div>
+                </div>
+
+                <div class="matrix-result-section">
+                    <h3>6. Langkah-langkah Penyelesaian</h3>
+                    <div id="splSteps">Langkah eliminasi Gauss-Jordan akan ditampilkan di sini.</div>
+                </div>
+
+                <div class="matrix-result-section inverse-mapping-section">
+                    <h3>7. Transformasi Balik (Inverse Mapping)</h3>
+                    <p>
+                        Masukkan koordinat hasil b. Program menggunakan matriks gabungan A dari Simulator 2D
+                        untuk mencari koordinat asal x melalui A·x = b.
+                    </p>
+                    <button type="button" id="loadSimulatorMatrixSPL" class="integration-button">
+                        Ambil Matriks Gabungan dari Simulator 2D
+                    </button>
+                    <div id="inverseMappingMatrixInfo" class="integration-info">
+                        Matriks transformasi yang aktif akan ditampilkan di sini.
+                    </div>
+                    <div class="vector-input-area inverse-target-inputs">
+                        <div class="vector-input-card">
+                            <label for="inverseTargetX">Koordinat hasil X (b₁)</label>
+                            <input type="number" id="inverseTargetX" step="any" value="2">
+                        </div>
+                        <div class="vector-input-card">
+                            <label for="inverseTargetY">Koordinat hasil Y (b₂)</label>
+                            <input type="number" id="inverseTargetY" step="any" value="3">
+                        </div>
+                    </div>
+                    <button type="button" id="solveInverseMapping">Cari Koordinat Asal</button>
+                    <div id="inverseMappingResult" class="matrix-result-section">
+                        Hasil inverse mapping akan ditampilkan di sini.
+                    </div>
+                    <div id="inverseMappingSteps" class="matrix-result-section">
+                        Langkah eliminasi akan ditampilkan di sini.
+                    </div>
+                </div>
+            </div>
         </section>
-
 
         <!-- Modul Ruang Vektor -->
         
@@ -977,8 +989,6 @@
 
             </div>
 
-            </div>
-
         </section>
 
 
@@ -1011,6 +1021,13 @@
                         class="matrix-input-grid">
                     </div>
 
+                </div>
+
+                <button type="button" id="loadSimulatorMatrixEigen" class="integration-button">
+                    Gunakan Matriks Gabungan Simulator 2D
+                </button>
+                <div id="eigenSimulatorMatrixInfo" class="integration-info">
+                    Kamu dapat mengambil matriks gabungan dari Simulator 2D.
                 </div>
 
                 <button type="button" id="calculateEigen">
