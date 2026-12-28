@@ -1,0 +1,1133 @@
+/* ==========================================================================
+   MatrixLab — Premium Soft Glassmorphism Theme Overlay
+   Acuan visual : Soft Pastel Frosted Glass (referensi image_efc07c.jpg)
+   Sifat        : Non-destruktif — tidak mengubah layout, ukuran, posisi,
+                  struktur HTML, grafik canvas, maupun warna identitas asli.
+   Muat file ini SETELAH style.css di dalam <head> index.html.
+   ========================================================================== */
+
+/* Smooth animation untuk Spotlight radial gradient pada browser modern */
+@property --spot-a {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+:root {
+    /* Palet identitas asli MatrixLab (dipertahankan) */
+    --ml-primary: #3979D6;
+    --ml-primary-hover: #245DAF;
+    --ml-navy: #17243A;
+    --ml-slate: #64748B;
+    --ml-slate-hover: #475569;
+    --ml-ink-strong: #182238;
+    --ml-ink: #263449;
+    --ml-ink-muted: #4A5A72;
+
+    /* Ambient Pastel Base */
+    --glass-pastel-blue: #e4eeff;
+    --glass-pastel-lavender: #e5e2ff;
+    --glass-pastel-cyan: #d9f3ff;
+    --glass-pastel-lilac: #f3ecff;
+
+    /* Main Glass Container (opacity 35% - 55%) */
+    --glass-main-bg: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.54) 0%,
+        rgba(243, 247, 255, 0.36) 50%,
+        rgba(255, 255, 255, 0.45) 100%
+    );
+    --glass-main-blur: blur(26px) saturate(155%);
+    --glass-main-border: rgba(255, 255, 255, 0.56);
+    --glass-main-border-hi: rgba(255, 255, 255, 0.80);
+    --glass-main-radius: 26px;
+    --glass-main-shadow:
+        0 24px 62px rgba(56, 78, 148, 0.13),
+        0 6px 20px rgba(88, 108, 178, 0.07),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.88),
+        inset 1.5px 0 1px rgba(255, 255, 255, 0.52),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.32),
+        inset 0 0 36px rgba(255, 255, 255, 0.16);
+
+    /* Glass Dashboard Cards & Panels */
+    --glass-card-blur: blur(20px) saturate(148%);
+    --glass-card-border: rgba(255, 255, 255, 0.60);
+    --glass-card-border-hi: rgba(255, 255, 255, 0.88);
+    --glass-card-shadow:
+        0 12px 30px rgba(64, 86, 152, 0.08),
+        0 3px 10px rgba(64, 86, 152, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.90),
+        inset 1px 0 0 rgba(255, 255, 255, 0.52),
+        inset 0 0 22px rgba(255, 255, 255, 0.22);
+    --glass-card-shadow-hover:
+        0 18px 40px rgba(57, 94, 178, 0.13),
+        0 6px 16px rgba(64, 86, 152, 0.07),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+        inset 1px 0 0 rgba(255, 255, 255, 0.65),
+        inset 0 0 28px rgba(255, 255, 255, 0.30);
+
+    /* Sticky Glass Header / Navbar */
+    --glass-nav-bg: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.50) 0%,
+        rgba(244, 248, 255, 0.36) 60%,
+        rgba(255, 255, 255, 0.44) 100%
+    );
+    --glass-nav-bg-scrolled: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(246, 250, 255, 0.58) 60%,
+        rgba(255, 255, 255, 0.66) 100%
+    );
+    --glass-nav-blur: blur(24px) saturate(162%);
+
+    /* Sub-card / Readout / Input */
+    --glass-inner-bg: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.64) 0%,
+        rgba(246, 249, 255, 0.46) 100%
+    );
+    --glass-canvas-bg: rgba(255, 255, 255, 0.80);
+    --glass-input-bg: rgba(255, 255, 255, 0.76);
+    --glass-select-bg: rgba(255, 255, 255, 0.82);
+
+    /* Motion */
+    --glass-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   BASE: Smooth Scrolling & Ambient Pastel Gradient Background
+   ========================================================================== */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    position: relative;
+    min-height: 100vh;
+    background-color: var(--glass-pastel-blue);
+    background-image:
+        radial-gradient(56% 52% at 10% 12%, rgba(208, 229, 255, 0.96) 0%, rgba(208, 229, 255, 0) 70%),
+        radial-gradient(48% 46% at 88% 10%, rgba(196, 206, 255, 0.82) 0%, rgba(196, 206, 255, 0) 68%),
+        radial-gradient(46% 42% at 94% 90%, rgba(255, 236, 198, 0.78) 0%, rgba(255, 236, 198, 0) 70%),
+        radial-gradient(46% 44% at 18% 92%, rgba(244, 196, 240, 0.68) 0%, rgba(244, 196, 240, 0) 68%),
+        radial-gradient(44% 40% at 92% 48%, rgba(176, 230, 255, 0.64) 0%, rgba(176, 230, 255, 0) 72%),
+        linear-gradient(
+            135deg,
+            var(--glass-pastel-blue) 0%,
+            var(--glass-pastel-lavender) 38%,
+            var(--glass-pastel-cyan) 74%,
+            var(--glass-pastel-lilac) 100%
+        );
+    background-attachment: fixed;
+    color: var(--ml-ink);
+}
+
+/* ==========================================================================
+   3. AMBIENT BACKGROUND LIGHTING & 3D GLOSSY SPHERES
+   (Disuntikkan otomatis oleh glassmorphism-fx.js ke dalam <body>)
+   ========================================================================== */
+.glass-ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+
+.glass-orb {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+}
+
+/* Bola 3D biru-ungu kanan atas (seperti orb utama pada gambar referensi) */
+.glass-orb--blue-purple {
+    top: -8vh;
+    right: 3vw;
+    width: clamp(240px, 28vw, 420px);
+    height: clamp(240px, 28vw, 420px);
+    background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.90) 0%, rgba(196, 222, 255, 0.56) 13%, transparent 33%),
+        radial-gradient(circle at 68% 72%, rgba(70, 38, 178, 0.88) 0%, transparent 46%),
+        radial-gradient(circle at 42% 38%, #6382ff 0%, #374cff 42%, #7f4dff 78%, #2c218a 100%);
+    box-shadow:
+        0 26px 76px rgba(72, 92, 255, 0.36),
+        inset -18px -22px 44px rgba(30, 20, 112, 0.48),
+        inset 14px 16px 32px rgba(216, 236, 255, 0.60);
+    opacity: 0.92;
+    animation: glassOrbFloatA 16s ease-in-out infinite;
+}
+
+.glass-orb--blue-purple::after {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(96, 128, 255, 0.46) 0%, rgba(138, 102, 255, 0.24) 46%, transparent 72%);
+    filter: blur(48px);
+}
+
+/* Bola 3D pink-magenta-ungu kiri bawah (seperti referensi) */
+.glass-orb--pink-violet {
+    bottom: -10vh;
+    left: 11vw;
+    width: clamp(200px, 23vw, 340px);
+    height: clamp(200px, 23vw, 340px);
+    background:
+        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 214, 246, 0.48) 14%, transparent 34%),
+        radial-gradient(circle at 66% 76%, rgba(110, 42, 148, 0.66) 0%, transparent 48%),
+        radial-gradient(circle at 42% 40%, #fa9ee9 0%, #d56cda 48%, #8f5ce0 90%);
+    box-shadow:
+        0 24px 66px rgba(212, 110, 217, 0.38),
+        inset -16px -20px 38px rgba(108, 42, 138, 0.38),
+        inset 12px 14px 28px rgba(255, 225, 248, 0.60);
+    opacity: 0.92;
+    animation: glassOrbFloatB 18s ease-in-out infinite;
+}
+
+.glass-orb--pink-violet::after {
+    content: "";
+    position: absolute;
+    inset: -34%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(242, 128, 222, 0.44) 0%, rgba(164, 110, 242, 0.22) 50%, transparent 74%);
+    filter: blur(50px);
+}
+
+/* Bola 3D cyan-biru lembut tengah kanan agar seluruh modul panjang tetap membiaskan cahaya */
+.glass-orb--cyan-sphere {
+    top: 46vh;
+    right: -5vw;
+    width: clamp(180px, 19vw, 270px);
+    height: clamp(180px, 19vw, 270px);
+    background:
+        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.90) 0%, rgba(214, 246, 255, 0.50) 14%, transparent 34%),
+        radial-gradient(circle at 68% 72%, rgba(44, 122, 220, 0.60) 0%, transparent 48%),
+        radial-gradient(circle at 42% 38%, #8ae4ff 0%, #4cb8ff 48%, #737aff 92%);
+    box-shadow:
+        0 20px 58px rgba(76, 184, 255, 0.32),
+        inset -14px -16px 32px rgba(40, 88, 186, 0.30),
+        inset 10px 12px 24px rgba(226, 249, 255, 0.62);
+    opacity: 0.78;
+    animation: glassOrbFloatC 21s ease-in-out infinite;
+}
+
+.glass-orb--cyan-sphere::after {
+    content: "";
+    position: absolute;
+    inset: -32%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(102, 210, 255, 0.42) 0%, rgba(126, 154, 255, 0.20) 50%, transparent 74%);
+    filter: blur(48px);
+}
+
+/* Soft ambient corner glows */
+.glass-glow {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.glass-glow--cyan {
+    top: 34vh;
+    right: -6vw;
+    width: clamp(260px, 32vw, 480px);
+    height: clamp(260px, 32vw, 480px);
+    background: radial-gradient(circle, rgba(104, 214, 255, 0.50) 0%, rgba(144, 228, 255, 0.22) 48%, transparent 74%);
+    filter: blur(68px);
+    opacity: 0.72;
+}
+
+.glass-glow--pink {
+    bottom: 2vh;
+    left: 28vw;
+    width: clamp(250px, 28vw, 430px);
+    height: clamp(250px, 28vw, 430px);
+    background: radial-gradient(circle, rgba(248, 168, 226, 0.44) 0%, rgba(188, 164, 255, 0.22) 52%, transparent 74%);
+    filter: blur(76px);
+    opacity: 0.64;
+}
+
+.glass-glow--lavender {
+    top: -10vh;
+    left: 22vw;
+    width: clamp(240px, 30vw, 440px);
+    height: clamp(240px, 30vw, 440px);
+    background: radial-gradient(circle, rgba(176, 168, 255, 0.42) 0%, rgba(164, 206, 255, 0.20) 52%, transparent 74%);
+    filter: blur(72px);
+    opacity: 0.64;
+}
+
+.glass-glow--peach {
+    bottom: -12vh;
+    right: -4vw;
+    width: clamp(240px, 30vw, 440px);
+    height: clamp(240px, 30vw, 440px);
+    background: radial-gradient(circle, rgba(255, 228, 178, 0.56) 0%, rgba(255, 206, 224, 0.22) 48%, transparent 74%);
+    filter: blur(74px);
+    opacity: 0.68;
+}
+
+@keyframes glassOrbFloatA {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-14px, 16px, 0) scale(1.03); }
+}
+
+@keyframes glassOrbFloatB {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(16px, -12px, 0) scale(1.04); }
+}
+
+@keyframes glassOrbFloatC {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-12px, -16px, 0) scale(1.03); }
+}
+
+/* ==========================================================================
+   SIDEBAR (Frosted Dark Navy Glass — menjaga warna identitas #17243A)
+   Opsional: jika suatu saat ingin sidebar putih terang persis mockup,
+   tambahkan kelas .sidebar-light-glass pada <aside class="sidebar">.
+   ========================================================================== */
+.sidebar {
+    z-index: 110;
+    background:
+        linear-gradient(
+            175deg,
+            rgba(23, 36, 58, 0.80) 0%,
+            rgba(23, 36, 58, 0.66) 54%,
+            rgba(31, 46, 76, 0.74) 100%
+        );
+    -webkit-backdrop-filter: blur(26px) saturate(165%);
+    backdrop-filter: blur(26px) saturate(165%);
+    border-right: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+        12px 0 42px rgba(23, 36, 58, 0.14),
+        inset -1px 0 0 rgba(255, 255, 255, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    overflow-y: auto;
+}
+
+.sidebar h2 {
+    text-shadow: 0 1px 12px rgba(160, 200, 255, 0.18);
+}
+
+.sidebar nav a {
+    border: 1px solid transparent;
+    transition:
+        background 0.24s var(--glass-ease),
+        border-color 0.24s var(--glass-ease),
+        box-shadow 0.24s var(--glass-ease),
+        color 0.24s var(--glass-ease),
+        transform 0.22s var(--glass-ease);
+}
+
+.sidebar nav a:hover {
+    background: linear-gradient(
+        135deg,
+        rgba(57, 121, 214, 0.82) 0%,
+        rgba(36, 93, 175, 0.76) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.30);
+    box-shadow:
+        0 8px 20px rgba(57, 121, 214, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.sidebar nav a.active {
+    background: linear-gradient(
+        135deg,
+        rgba(57, 121, 214, 0.94) 0%,
+        rgba(57, 121, 214, 0.82) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.38);
+    box-shadow:
+        0 10px 24px rgba(57, 121, 214, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.44);
+}
+
+/* Varian opsional: Sidebar Frosted Light Glass (tidak aktif secara default) */
+.sidebar.sidebar-light-glass {
+    background: linear-gradient(
+        175deg,
+        rgba(255, 255, 255, 0.50) 0%,
+        rgba(244, 248, 255, 0.34) 55%,
+        rgba(255, 255, 255, 0.44) 100%
+    );
+    color: var(--ml-navy);
+    border-right: 1px solid rgba(255, 255, 255, 0.62);
+    box-shadow:
+        10px 0 36px rgba(56, 78, 148, 0.08),
+        inset -1px 0 0 rgba(255, 255, 255, 0.72);
+}
+
+.sidebar.sidebar-light-glass p {
+    color: var(--ml-ink-muted);
+}
+
+.sidebar.sidebar-light-glass nav a {
+    color: var(--ml-ink);
+}
+
+.sidebar.sidebar-light-glass nav a:hover,
+.sidebar.sidebar-light-glass nav a.active {
+    color: #FFFFFF;
+}
+
+/* ==========================================================================
+   KONTEN UTAMA & STICKY FROSTED GLASS HEADER (NAVBAR)
+   ========================================================================== */
+.main-content {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    overflow-x: clip;
+}
+
+/* Offset agar smooth scroll tidak tertutup sticky header */
+.main-content section[id] {
+    scroll-margin-top: 132px;
+}
+
+header {
+    position: sticky;
+    top: 14px;
+    z-index: 90;
+    padding: 18px 24px;
+    border-radius: 22px;
+    background: var(--glass-nav-bg);
+    -webkit-backdrop-filter: var(--glass-nav-blur);
+    backdrop-filter: var(--glass-nav-blur);
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    border-top-color: rgba(255, 255, 255, 0.86);
+    border-left-color: rgba(255, 255, 255, 0.74);
+    box-shadow:
+        0 12px 32px rgba(56, 78, 148, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88),
+        inset 1px 0 0 rgba(255, 255, 255, 0.50);
+    transition:
+        background 0.28s var(--glass-ease),
+        border-color 0.28s var(--glass-ease),
+        box-shadow 0.28s var(--glass-ease);
+}
+
+header.is-scrolled {
+    background: var(--glass-nav-bg-scrolled);
+    border-color: rgba(255, 255, 255, 0.80);
+    box-shadow:
+        0 18px 40px rgba(56, 78, 148, 0.14),
+        0 4px 12px rgba(56, 78, 148, 0.06),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+        inset 1px 0 0 rgba(255, 255, 255, 0.65);
+}
+
+header h1 {
+    color: var(--ml-ink-strong);
+}
+
+header p {
+    color: var(--ml-ink-muted);
+}
+
+/* ==========================================================================
+   1. MAIN GLASS CONTAINERS (.dashboard, .simulator, .module-section)
+   Opacity 35-55%, blur 26px, border putih transparan, rounded besar,
+   soft floating shadow, dan subtle inner edge highlight.
+   ========================================================================== */
+.dashboard,
+.simulator,
+.module-section {
+    position: relative;
+    z-index: 1;
+    background-color: transparent;
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.34) 0%,
+            rgba(255, 255, 255, 0.08) 12%,
+            rgba(255, 255, 255, 0) 32%
+        ),
+        var(--glass-main-bg);
+    -webkit-backdrop-filter: var(--glass-main-blur);
+    backdrop-filter: var(--glass-main-blur);
+    border: 1px solid var(--glass-main-border);
+    border-top-color: var(--glass-main-border-hi);
+    border-left-color: rgba(255, 255, 255, 0.70);
+    border-radius: var(--glass-main-radius);
+    box-shadow: var(--glass-main-shadow);
+    transition:
+        box-shadow 0.32s var(--glass-ease),
+        border-color 0.32s var(--glass-ease);
+}
+
+.dashboard h2,
+.simulator h2,
+.module-section h2,
+.dashboard-header h1,
+.dashboard-modules > h2 {
+    color: var(--ml-ink-strong);
+}
+
+.dashboard p,
+.dashboard-header p,
+.module-section p {
+    color: var(--ml-ink-muted);
+}
+
+/* ==========================================================================
+   2 & 4. GLASS DASHBOARD CARDS, PANELS, LIGHTING & SPOTLIGHT
+   Menggunakan stacked background-image agar aman juga pada elemen overflow-x
+   dan tidak pernah memburamkan teks, ikon, input, maupun grafik canvas.
+   ========================================================================== */
+.summary-card,
+.dashboard-card,
+.control-section,
+.scaling-controls,
+.rotation-controls,
+.canvas-panel,
+.matrix-tool,
+.dimension-group,
+.matrix-input-card,
+.matrix-result-section,
+.vector-info-card,
+.vector-input-card,
+.integration-card,
+.custom-point-panel,
+.obe-step-card,
+.spl-step-card,
+.analysis-item,
+.zoom-controls,
+.module-placeholder {
+    position: relative;
+    background-color: transparent;
+    background-image:
+        radial-gradient(
+            360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+            rgba(255, 255, 255, var(--spot-a, 0)) 0%,
+            transparent 64%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.48) 0%,
+            rgba(255, 255, 255, 0.14) 16%,
+            rgba(255, 255, 255, 0) 44%
+        ),
+        linear-gradient(
+            138deg,
+            rgba(255, 255, 255, 0.58) 0%,
+            rgba(246, 249, 255, 0.36) 54%,
+            rgba(239, 245, 255, 0.46) 100%
+        );
+    -webkit-backdrop-filter: var(--glass-card-blur);
+    backdrop-filter: var(--glass-card-blur);
+    border: 1px solid var(--glass-card-border);
+    border-top-color: var(--glass-card-border-hi);
+    border-left-color: rgba(255, 255, 255, 0.72);
+    box-shadow: var(--glass-card-shadow);
+    transition:
+        box-shadow 0.30s var(--glass-ease),
+        border-color 0.30s var(--glass-ease),
+        transform 0.24s var(--glass-ease);
+}
+
+
+/* Kalibrasi lapisan bersarang agar pendaran pastel tetap tampak pada 3 lapis kaca
+   (section -> .matrix-tool -> card input/hasil) tanpa menjadi putih pekat */
+.matrix-tool {
+    background-image:
+        radial-gradient(
+            380px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+            rgba(255, 255, 255, var(--spot-a, 0)) 0%,
+            transparent 64%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.36) 0%,
+            rgba(255, 255, 255, 0.08) 18%,
+            rgba(255, 255, 255, 0) 45%
+        ),
+        linear-gradient(
+            140deg,
+            rgba(255, 255, 255, 0.42) 0%,
+            rgba(244, 248, 255, 0.24) 54%,
+            rgba(236, 244, 255, 0.34) 100%
+        );
+}
+
+/* Pertahankan latar belakang putih kaca tipis pada card terdalam agar tetap kontras */
+.matrix-tool .matrix-input-card,
+.matrix-tool .dimension-group,
+.matrix-tool .matrix-result-section,
+.matrix-tool .vector-info-card,
+.matrix-tool .vector-input-card,
+.matrix-tool .integration-card {
+    background-image:
+        radial-gradient(
+            320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+            rgba(255, 255, 255, var(--spot-a, 0)) 0%,
+            transparent 64%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.44) 0%,
+            rgba(255, 255, 255, 0.10) 18%,
+            rgba(255, 255, 255, 0) 46%
+        ),
+        linear-gradient(
+            138deg,
+            rgba(255, 255, 255, 0.50) 0%,
+            rgba(246, 249, 255, 0.30) 54%,
+            rgba(240, 246, 255, 0.38) 100%
+        );
+}
+
+/* Radius elegan proporsional tanpa mengubah ukuran/layout */
+.summary-card,
+.dashboard-card,
+.canvas-panel,
+.control-section,
+.scaling-controls,
+.rotation-controls,
+.matrix-tool,
+.matrix-result-section {
+    border-radius: 18px;
+}
+
+.dimension-group,
+.matrix-input-card,
+.vector-info-card,
+.vector-input-card,
+.integration-card,
+.custom-point-panel,
+.obe-step-card,
+.spl-step-card,
+.analysis-item {
+    border-radius: 14px;
+}
+
+/* Bar kontrol zoom bergaya pill glass */
+.zoom-controls {
+    padding: 12px 18px;
+    border-radius: 16px;
+}
+
+.zoom-controls > span {
+    color: var(--ml-ink-muted);
+    font-weight: 600;
+}
+
+/* Aksen identitas Core Engine Note dipertahankan */
+.core-engine-note {
+    background-color: transparent;
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.44) 0%,
+            rgba(255, 255, 255, 0) 46%
+        ),
+        linear-gradient(
+            135deg,
+            rgba(232, 243, 255, 0.64) 0%,
+            rgba(239, 246, 255, 0.46) 100%
+        );
+    -webkit-backdrop-filter: var(--glass-card-blur);
+    backdrop-filter: var(--glass-card-blur);
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    border-left: 4px solid var(--ml-primary);
+    border-radius: 16px;
+    box-shadow: var(--glass-card-shadow);
+    color: var(--ml-ink-strong);
+}
+
+.core-engine-note p {
+    color: var(--ml-ink-muted);
+}
+
+/* Hover Feedback */
+.summary-card:hover,
+.control-section:hover,
+.scaling-controls:hover,
+.rotation-controls:hover,
+.canvas-panel:hover,
+.matrix-input-card:hover,
+.dimension-group:hover,
+.vector-input-card:hover,
+.obe-step-card:hover,
+.spl-step-card:hover,
+.analysis-item:hover {
+    border-color: rgba(255, 255, 255, 0.78);
+    border-top-color: rgba(255, 255, 255, 0.96);
+    box-shadow: var(--glass-card-shadow-hover);
+}
+
+.dashboard-card:hover {
+    border-color: rgba(57, 121, 214, 0.56);
+    border-top-color: rgba(255, 255, 255, 0.95);
+    box-shadow:
+        0 18px 40px rgba(57, 121, 214, 0.16),
+        0 4px 14px rgba(57, 121, 214, 0.08),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+        inset 0 0 26px rgba(255, 255, 255, 0.28);
+}
+
+/* ==========================================================================
+   ELEMEN HASIL, INFO, & READOUT KACA DALAM
+   ========================================================================== */
+#matrixInfo,
+#rotationInfo,
+#reflectionInfo,
+#shearInfo,
+#customMatrixInfo,
+.shape-info,
+.shape-coordinate-matrix,
+.integration-info,
+#matrixResult,
+#determinantResult,
+#obeFinalResult,
+#splAugmented,
+#splResult,
+#splSteps,
+#vectorCombinationResult,
+#vectorSpanResult,
+#vectorIndependenceResult,
+#basisTransformResult,
+#eigenCharacteristic,
+#eigenValueResult,
+#eigenVectorResult,
+#eigenVerificationResult,
+#inverseMappingResult,
+#inverseMappingSteps,
+.vector-result-item,
+.basis-result-item,
+.eigen-result-item,
+.spl-solution-variable,
+.vector-formula {
+    background: var(--glass-inner-bg);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-top-color: rgba(255, 255, 255, 0.90);
+    border-radius: 10px;
+    box-shadow:
+        0 4px 14px rgba(64, 86, 152, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.86);
+    color: #36455E;
+}
+
+.vector-formula {
+    color: var(--ml-primary-hover);
+}
+
+.analysis-note {
+    background: rgba(235, 244, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+    color: #36455E;
+}
+
+/* Matriks hasil & rank dengan warna identitas biru */
+.matrix-result-grid span,
+.obe-matrix-grid span,
+.spl-matrix-grid span {
+    background: linear-gradient(
+        180deg,
+        rgba(239, 246, 255, 0.84) 0%,
+        rgba(226, 239, 255, 0.70) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow:
+        0 3px 10px rgba(57, 121, 214, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.90);
+    color: var(--ml-primary-hover);
+}
+
+/* Pertahankan pemisah augmented [A | b] */
+.spl-matrix-grid .spl-aug-divider {
+    border-right: 3px solid #94A3B8;
+    border-radius: 0;
+    margin-right: 5px;
+}
+
+.obe-rank {
+    background: linear-gradient(
+        135deg,
+        rgba(235, 245, 255, 0.82) 0%,
+        rgba(222, 237, 255, 0.68) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.84);
+    box-shadow:
+        0 6px 16px rgba(57, 121, 214, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    color: var(--ml-primary-hover);
+}
+
+/* Status badge tetap menggunakan warna semantik asli */
+.vector-status-success,
+.basis-status-success,
+.eigen-status-success {
+    background-color: rgba(220, 252, 231, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    color: #166534;
+}
+
+.vector-status-warning,
+.basis-status-warning,
+.eigen-status-warning {
+    background-color: rgba(254, 243, 199, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    color: #92400E;
+}
+
+.eigen-status-error {
+    background-color: rgba(254, 226, 226, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    color: #B91C1C;
+}
+
+.spl-solution-status {
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+        0 4px 12px rgba(56, 78, 148, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.70);
+}
+
+/* ==========================================================================
+   5. VISUAL HIERARCHY & KETAJAMAN GRAFIK / CANVAS
+   ========================================================================== */
+.canvas-container,
+.vector-canvas-container {
+    background: var(--glass-canvas-bg);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    border-radius: 14px;
+    box-shadow:
+        inset 0 2px 10px rgba(64, 86, 152, 0.05),
+        0 6px 18px rgba(64, 86, 152, 0.05);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+
+/* Pastikan grafik canvas, teks, dan ikon tidak pernah blur */
+.canvas-container canvas,
+.vector-canvas-container canvas,
+canvas,
+svg {
+    filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+.summary-label,
+.summary-card p,
+.dashboard-card p,
+.canvas-description,
+.shape-controls p,
+.transformation-analysis p,
+.custom-matrix-controls p,
+.vector-note,
+.eigen-explanation,
+.spl-explanation,
+.obe-note,
+.det-explanation,
+.obe-step-card p,
+.spl-step-card p,
+.analysis-item span,
+.eigen-legend-item,
+.basis-legend-item {
+    color: var(--ml-ink-muted);
+}
+
+.canvas-panel h3,
+.dashboard-card h3,
+.analysis-item strong,
+.dimension-group h3,
+.matrix-input-card h3,
+.matrix-result-section h3,
+.vector-input-card h4,
+.obe-step-card h4,
+.spl-step-card h4,
+#determinan-obe .matrix-tool > h3 {
+    color: var(--ml-ink-strong);
+}
+
+/* ==========================================================================
+   DROPDOWN (<select>) & INPUT (<input>) FROSTED GLASS
+   ========================================================================== */
+select,
+.matrix-operation-setting select,
+#detOrder,
+.shape-selector-row select {
+    background-color: var(--glass-select-bg);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.84);
+    border-radius: 9px;
+    box-shadow:
+        0 4px 12px rgba(64, 86, 152, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    color: var(--ml-ink-strong);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+select option {
+    background-color: #FFFFFF;
+    color: var(--ml-ink-strong);
+}
+
+input[type="number"],
+.matrix-tool .matrix-input-grid input,
+#detMatrixInputs input,
+#obeMatrixInputs input,
+#splMatrixInputs input,
+#splConstantInputs input,
+#basisMatrixInputs input,
+#eigenMatrixInputs input,
+.custom-points-grid input,
+.vector-input-card input,
+.dimension-group input,
+.scaling-inputs input,
+.rotation-inputs input,
+.shear-controls input,
+.shape-selector-row input,
+.custom-point-count input {
+    background-color: var(--glass-input-bg);
+    border: 1px solid rgba(196, 210, 232, 0.72);
+    border-radius: 8px;
+    box-shadow: inset 0 1px 3px rgba(64, 86, 152, 0.05);
+    color: var(--ml-ink-strong);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+select:focus,
+input[type="number"]:focus {
+    outline: none;
+    background-color: rgba(255, 255, 255, 0.92);
+    border-color: var(--ml-primary);
+    box-shadow:
+        0 0 0 3px rgba(57, 121, 214, 0.18),
+        0 4px 12px rgba(57, 121, 214, 0.08);
+}
+
+/* ==========================================================================
+   TOMBOL GLOSSY + MAGNETIC (warna identitas #3979D6 & #64748B dipertahankan)
+   ========================================================================== */
+button:not(.glass-back-to-top) {
+    position: relative;
+    background-image: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.06) 48%,
+        rgba(0, 0, 0, 0.05) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    border-radius: 9px;
+    box-shadow:
+        0 8px 20px rgba(57, 121, 214, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    will-change: transform;
+    transition:
+        background-color 0.22s var(--glass-ease),
+        box-shadow 0.24s var(--glass-ease),
+        transform 0.26s var(--glass-ease);
+}
+
+button:not(.glass-back-to-top):hover {
+    box-shadow:
+        0 12px 26px rgba(36, 93, 175, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.52);
+}
+
+button:not(.glass-back-to-top):active {
+    box-shadow:
+        0 4px 10px rgba(36, 93, 175, 0.22),
+        inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* Pertahankan warna sekunder abu-slate (#64748B) beserta spesifisitas ID */
+#resetScaling,
+#resetRotation,
+#resetShear,
+#resetCustomMatrix,
+#resetZoom,
+.secondary-action {
+    box-shadow:
+        0 8px 18px rgba(100, 116, 139, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+#resetScaling:hover,
+#resetRotation:hover,
+#resetShear:hover,
+#resetCustomMatrix:hover,
+#resetZoom:hover,
+.secondary-action:hover {
+    box-shadow:
+        0 11px 22px rgba(71, 85, 105, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.44);
+}
+
+/* ==========================================================================
+   6. 3D TILT, SCROLL REVEAL & FLOATING GLASS BACK TO TOP BUTTON
+   Menggunakan properti `translate` terpisah agar tidak bentrok dengan Tilt.
+   ========================================================================== */
+.glass-tilt-active {
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.glass-reveal {
+    opacity: 0;
+    translate: 0 22px;
+    transition:
+        opacity 0.58s var(--glass-ease),
+        translate 0.58s var(--glass-ease);
+}
+
+.glass-reveal.is-revealed {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* Floating Glass Back to Top Button */
+.glass-back-to-top {
+    position: fixed;
+    right: 26px;
+    bottom: 26px;
+    z-index: 120;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.76) 0%,
+        rgba(240, 246, 255, 0.50) 100%
+    );
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+    color: var(--ml-ink-strong);
+    box-shadow:
+        0 14px 34px rgba(56, 78, 148, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    cursor: pointer;
+    opacity: 0;
+    translate: 0 14px;
+    pointer-events: none;
+    will-change: transform, opacity;
+    transition:
+        opacity 0.28s var(--glass-ease),
+        translate 0.28s var(--glass-ease),
+        transform 0.24s var(--glass-ease),
+        box-shadow 0.24s var(--glass-ease),
+        background 0.24s var(--glass-ease);
+}
+
+.glass-back-to-top.is-visible {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+}
+
+.glass-back-to-top:hover {
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(244, 249, 255, 0.66) 100%
+    );
+    box-shadow:
+        0 18px 40px rgba(57, 121, 214, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    color: var(--ml-primary);
+}
+
+.glass-back-to-top:focus-visible {
+    outline: 2px solid var(--ml-primary);
+    outline-offset: 3px;
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS (tanpa mengubah breakpoint layout asli)
+   ========================================================================== */
+@media (max-width: 768px) {
+    header {
+        top: 10px;
+        padding: 15px 18px;
+        border-radius: 18px;
+    }
+
+    .main-content section[id] {
+        scroll-margin-top: 120px;
+    }
+
+    .dashboard,
+    .simulator,
+    .module-section {
+        border-radius: 20px;
+    }
+
+    .glass-back-to-top {
+        right: 18px;
+        bottom: 18px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .sidebar {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+    }
+}
+
+/* Fallback untuk browser tanpa backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dashboard,
+    .simulator,
+    .module-section,
+    header,
+    .summary-card,
+    .dashboard-card,
+    .control-section,
+    .scaling-controls,
+    .rotation-controls,
+    .canvas-panel,
+    .matrix-tool,
+    .glass-back-to-top {
+        background: rgba(250, 252, 255, 0.94);
+    }
+
+    .sidebar {
+        background: var(--ml-navy);
+    }
+}
+
+/* Aksesibilitas Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .glass-orb {
+        animation: none;
+    }
+
+    .glass-reveal {
+        opacity: 1;
+        translate: 0 0;
+        transition: none;
+    }
+
+    button:not(.glass-back-to-top),
+    .summary-card,
+    .dashboard-card,
+    .glass-back-to-top {
+        transition: none;
+    }
+}
