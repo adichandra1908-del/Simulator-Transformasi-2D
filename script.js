@@ -164,17 +164,26 @@ function gambarSumbu(context, canvasTarget) {
     context.lineTo(pusatX, tinggi);
     context.stroke();
 
-    // Angka koordinat
+    // Angka koordinat dinamis sesuai ukuran canvas & skala
     context.fillStyle = "#68778A";
     context.font = "12px Arial";
 
-    for (let i = -5; i <= 10; i++) {
+    const minX = Math.ceil(-pusatX / skala);
+    const maxX = Math.floor((lebar - pusatX) / skala);
+    const minY = Math.ceil((pusatY - tinggi) / skala);
+    const maxY = Math.floor(pusatY / skala);
 
-        if (i !== 0) {
+    const stepLabel = skala < 30 ? 2 : 1;
 
+    for (let i = minX; i <= maxX; i++) {
+        if (i !== 0 && i % stepLabel === 0) {
             context.textAlign = "center";
             context.fillText(i, pusatX + i * skala, pusatY + 18);
+        }
+    }
 
+    for (let i = minY; i <= maxY; i++) {
+        if (i !== 0 && i % stepLabel === 0) {
             context.textAlign = "right";
             context.fillText(i, pusatX - 12, pusatY - i * skala + 4);
         }
@@ -418,6 +427,9 @@ function buatInputTitikCustom() {
 function terapkanTitikCustom() {
     try {
         const jumlah = Number(customPointCount.value);
+        if (!Number.isInteger(jumlah) || jumlah < 1 || jumlah > 12) {
+            throw new Error("Jumlah titik harus bilangan bulat antara 1 sampai 12.");
+        }
         const xs = [];
         const ys = [];
 
@@ -740,6 +752,10 @@ function tampilkanMatriksGabungan() {
 
     document.getElementById("rotationInfo").textContent =
         `Jumlah transformasi aktif: ${daftarTransformasi.length}`;
+    const activeCountEl = document.getElementById("activeTransformCount");
+    if (activeCountEl) {
+        activeCountEl.textContent = `Jumlah transformasi aktif: ${daftarTransformasi.length}`;
+    }
 }
 
 
@@ -1333,7 +1349,7 @@ function tampilkanHasilMatriks(matriks, judul) {
             const elemen = document.createElement("span");
 
             elemen.textContent =
-                Number(matriks[i][j].toFixed(6));
+                formatNilaiNumerik(matriks[i][j], 6);
 
             tampilan.appendChild(elemen);
         }
@@ -1803,6 +1819,7 @@ function tampilkanStatusDeterminan(hasil, matriks) {
 function jalankanDeterminan() {
 
     try {
+        hasilDeterminan.style.color = "";
 
         const matriks = bacaMatriksDeterminan();
 
@@ -2030,6 +2047,15 @@ function hitungOBE(matriksInput) {
     const jumlahBaris = matriks.length;
     const jumlahKolom = matriks[0].length;
 
+    let maxAbsOBE = 0;
+    for (let i = 0; i < jumlahBaris; i++) {
+        for (let j = 0; j < jumlahKolom; j++) {
+            const v = Math.abs(matriks[i][j]);
+            if (v > maxAbsOBE) maxAbsOBE = v;
+        }
+    }
+    const epsOBE = maxAbsOBE === 0 ? 0 : Math.max(Number.EPSILON * 10, OBE_EPSILON * maxAbsOBE);
+
     let barisPivot = 0;
 
     const daftarLangkah = [];
@@ -2066,8 +2092,8 @@ function hitungOBE(matriksInput) {
         // Jika seluruh kandidat pivot mendekati nol,
         // lewati kolom tersebut
         if (
-            Math.abs(matriks[barisTerbaik][kolom]) <
-            OBE_EPSILON
+            Math.abs(matriks[barisTerbaik][kolom]) <=
+            epsOBE
         ) {
             continue;
         }
@@ -2110,7 +2136,7 @@ function hitungOBE(matriksInput) {
             // Bersihkan nilai sangat kecil
             for (let j = 0; j < jumlahKolom; j++) {
 
-                if (Math.abs(matriks[barisPivot][j]) < OBE_EPSILON) {
+                if (Math.abs(matriks[barisPivot][j]) <= epsOBE) {
                     matriks[barisPivot][j] = 0;
                 }
             }
@@ -2136,7 +2162,7 @@ function hitungOBE(matriksInput) {
 
             const faktor = matriks[i][kolom];
 
-            if (Math.abs(faktor) < OBE_EPSILON) {
+            if (Math.abs(faktor) <= epsOBE) {
                 matriks[i][kolom] = 0;
                 continue;
             }
@@ -2146,7 +2172,7 @@ function hitungOBE(matriksInput) {
                 matriks[i][j] -=
                     faktor * matriks[barisPivot][j];
 
-                if (Math.abs(matriks[i][j]) < OBE_EPSILON) {
+                if (Math.abs(matriks[i][j]) <= epsOBE) {
                     matriks[i][j] = 0;
                 }
             }
@@ -2288,6 +2314,7 @@ function tampilkanHasilOBE(hasil, rank) {
 function jalankanOBE() {
 
     try {
+        obeFinalResult.style.color = "";
 
         obeFinalResult.innerHTML = "";
         obeSteps.innerHTML = "";
@@ -2569,6 +2596,15 @@ function hitungGaussJordanSPL(A, b) {
     const jumlahBaris = matriks.length;
     const jumlahVariabel = A[0].length;
 
+    let maxAbsSPL = 0;
+    for (let i = 0; i < jumlahBaris; i++) {
+        for (let j = 0; j <= jumlahVariabel; j++) {
+            const v = Math.abs(matriks[i][j]);
+            if (v > maxAbsSPL) maxAbsSPL = v;
+        }
+    }
+    const epsSPL = maxAbsSPL === 0 ? 0 : Math.max(Number.EPSILON * 10, SPL_EPSILON * maxAbsSPL);
+
     let barisPivot = 0;
 
     const kolomPivot = [];
@@ -2603,8 +2639,8 @@ function hitungGaussJordanSPL(A, b) {
 
         // Lewati kolom jika tidak memiliki pivot
         if (
-            Math.abs(matriks[barisTerbaik][kolom]) <
-            SPL_EPSILON
+            Math.abs(matriks[barisTerbaik][kolom]) <=
+            epsSPL
         ) {
             continue;
         }
@@ -2637,8 +2673,8 @@ function hitungGaussJordanSPL(A, b) {
                 matriks[barisPivot][j] /= nilaiPivot;
 
                 if (
-                    Math.abs(matriks[barisPivot][j]) <
-                    SPL_EPSILON
+                    Math.abs(matriks[barisPivot][j]) <=
+                    epsSPL
                 ) {
                     matriks[barisPivot][j] = 0;
                 }
@@ -2661,7 +2697,7 @@ function hitungGaussJordanSPL(A, b) {
 
             const faktor = matriks[i][kolom];
 
-            if (Math.abs(faktor) < SPL_EPSILON) {
+            if (Math.abs(faktor) <= epsSPL) {
                 matriks[i][kolom] = 0;
                 continue;
             }
@@ -2672,8 +2708,8 @@ function hitungGaussJordanSPL(A, b) {
                     faktor * matriks[barisPivot][j];
 
                 if (
-                    Math.abs(matriks[i][j]) <
-                    SPL_EPSILON
+                    Math.abs(matriks[i][j]) <=
+                    epsSPL
                 ) {
                     matriks[i][j] = 0;
                 }
@@ -2697,7 +2733,7 @@ function hitungGaussJordanSPL(A, b) {
 
         for (let j = 0; j <= jumlahVariabel; j++) {
 
-            if (Math.abs(matriks[i][j]) < SPL_EPSILON) {
+            if (Math.abs(matriks[i][j]) <= epsSPL) {
                 matriks[i][j] = 0;
             }
         }
@@ -2715,7 +2751,7 @@ function hitungGaussJordanSPL(A, b) {
 
         for (let j = 0; j < jumlahVariabel; j++) {
 
-            if (Math.abs(matriks[i][j]) >= SPL_EPSILON) {
+            if (Math.abs(matriks[i][j]) > epsSPL) {
                 semuaKoefisienNol = false;
                 break;
             }
@@ -2723,7 +2759,7 @@ function hitungGaussJordanSPL(A, b) {
 
         if (
             semuaKoefisienNol &&
-            Math.abs(matriks[i][jumlahVariabel]) >= SPL_EPSILON
+            Math.abs(matriks[i][jumlahVariabel]) > epsSPL
         ) {
             tidakKonsisten = true;
         }
@@ -3047,6 +3083,7 @@ function tampilkanLangkahSPL(daftarLangkah) {
 function jalankanSPL() {
 
     try {
+        splResult.style.color = "";
 
         const input = bacaInputSPL();
 
@@ -3254,16 +3291,25 @@ let dataVektorTerakhir = null;
 
 function bacaInputVektor(id) {
 
+    const labelMap = {
+        vectorU1: "Vektor u komponen X",
+        vectorU2: "Vektor u komponen Y",
+        vectorV1: "Vektor v komponen X",
+        vectorV2: "Vektor v komponen Y",
+        vectorAlpha: "Koefisien α",
+        vectorBeta: "Koefisien β"
+    };
+    const label = labelMap[id] || id;
     const input = document.getElementById(id);
 
     if (!input || input.value.trim() === "") {
-        throw new Error(`Input ${id} belum diisi.`);
+        throw new Error(`${label} belum diisi.`);
     }
 
     const nilai = Number(input.value);
 
     if (!Number.isFinite(nilai)) {
-        throw new Error(`Input ${id} harus berupa angka yang valid.`);
+        throw new Error(`${label} harus berupa angka yang valid.`);
     }
 
     return nilai;
@@ -4553,8 +4599,8 @@ function cariVektorEigen(A, lambda) {
     // Jika A - λI mendekati matriks nol,
     // setiap vektor nonnol adalah vektor eigen.
     if (
-        panjangBaris1 < toleransi &&
-        panjangBaris2 < toleransi
+        panjangBaris1 <= toleransi &&
+        panjangBaris2 <= toleransi
     ) {
 
         return {
@@ -4586,7 +4632,7 @@ function cariVektorEigen(A, lambda) {
     // Normalisasi agar panjang vektor = 1
     const panjang = Math.hypot(x, y);
 
-    if (panjang < toleransi) {
+    if (panjang <= toleransi) {
         throw new Error(
             "Vektor eigen tidak dapat dihitung dengan stabil."
         );
@@ -4882,7 +4928,6 @@ function tampilkanVektorEigen(hasil) {
         });
 
         if (
-            pasangan.lambda === hasil.pasangan[indeks].lambda &&
             pasangan.dimensiRuangEigen === 1 &&
             hasil.pasangan.length === 1
         ) {
